@@ -129,14 +129,26 @@ This expects `../HazeDesignSystem` to exist next to this folder. Run
 
 ## Typefaces
 
-Poppins and JetBrains Mono come from Haze. **Newsreader is the one face that
-does not** — it is the display serif for the hero, card titles, the contact
-headline and case-sheet titles, borrowed from the reference layout where the
-big serif headline does most of the work. It is exposed as `--serif` in
-`style.css`; swap that one value to drop it.
+Poppins and JetBrains Mono come from Haze. **Open Sans is the one face that
+does not** — it is the display face for the hero, card titles, the contact
+headline, and the case-page titles and stat figures. It is exposed as
+`--display` in `style.css`; swap that one value to change every headline at
+once. It falls back to the Haze sans rather than to a generic, so a failed
+webfont lands on Poppins instead of on the system UI font.
 
-Note that the reference keeps *card* titles in its sans and uses the serif only
-for prose titles. Here the serif is on card titles too, by choice.
+This replaced Newsreader, a serif. Three things had to move with it, and they
+are worth knowing if the face ever changes again:
+
+- **Weight.** 500 in a display serif reads like 600 in a sans. Headlines are
+  600 now; at 500 they looked underset.
+- **Tracking.** A serif takes tighter tracking at display sizes than a sans.
+  `-0.03em` went to `-0.02em`.
+- **Card titles went 17px → 16px.** The 17px was compensating for Newsreader's
+  small x-height. Open Sans has a large one, so 17px read a size too big
+  beside the meta line under it.
+
+`font-optical-sizing` was also dropped from those rules: Newsreader has an
+optical-size axis and Open Sans does not, so the property was inert.
 
 Site-level values alias onto those roles in the `:root` block at the top of
 `style.css` — nothing there holds a literal brand colour, so the light/dark
