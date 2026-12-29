@@ -725,38 +725,6 @@ function wireReveal() {
   items.forEach((n) => io.observe(n));
 }
 
-/* ------------------------------------------------------------ scrollspy */
-
-function wireScrollSpy() {
-  const links = $$('.nav a[href^="#"]');
-  if (!links.length || !('IntersectionObserver' in window)) return;
-  const map = {};
-  links.forEach((a) => { map[a.getAttribute('href').slice(1)] = a; });
-
-  function setActive(id) {
-    links.forEach((a) => a.removeAttribute('aria-current'));
-    if (map[id]) map[id].setAttribute('aria-current', 'true');
-  }
-
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
-  }, { rootMargin: '-15% 0px -70% 0px' });
-
-  Object.keys(map).forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) io.observe(el);
-  });
-
-  // The last section is short and never reaches the middle of the screen, so
-  // it becomes active once the page bottom is in view.
-  const ids = Object.keys(map);
-  window.addEventListener('scroll', () => {
-    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
-      setActive(ids[ids.length - 1]);
-    }
-  }, { passive: true });
-}
-
 /* ------------------------------------------------ case-page contents list
 
    Only present on /works/<id>/ pages, where it highlights the section being
@@ -829,7 +797,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   wireCopyEmail();
   wireReveal();
-  wireScrollSpy();
   wireToc();
   wireRotator();
 });
