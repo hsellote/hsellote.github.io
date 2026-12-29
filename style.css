@@ -501,7 +501,12 @@ img { max-width: 100%; }
 }
 .facts dd { margin: 0; font-size: 15px; color: var(--ink); }
 
-/* ---------------------------------------------------------------- Events */
+/* ---------------------------------------------------------------- Events
+
+   Not on the page: the Events section was removed. Kept, like the TALKS data
+   in script.js, so restoring it needs no new CSS. The same goes for
+   `.cards.three` (the 3-up grid Personal Works and Events used) and
+   `.sheet__gallery` (the extra shots personal entries carry). */
 
 .event {
   display: flex;

@@ -6,8 +6,9 @@ Static portfolio site, built on the Haze Design System.
 
 ## Layout
 
-A single scrolling page. A fixed left rail holds the nav; every section shares
-one left edge and widens to `--work-max` so the card grids have room.
+A single scrolling page — hero, Selected work, Design process, About, Contact.
+A fixed left rail holds the nav; every section shares one left edge and widens
+to `--work-max` so the card grid has room.
 
 ```
 index.html        page shell and section markup
@@ -26,12 +27,16 @@ assets/           images, favicon, resume PDF
 The page ships mostly empty containers; `script.js` renders into them from
 data arrays at the top of the file:
 
-| Array      | Renders into       | What it is                           |
-| ---------- | ------------------ | ------------------------------------ |
-| `PROJECTS` | `#work-cards`      | Case studies — each has a live `url` |
-| `PERSONAL` | `#personal-cards`  | Personal work, mostly Behance links   |
-| `TALKS`    | `#events-cards`    | UX design events attended             |
-| `WORDS`    | `#rotator`         | Rotating headline words               |
+| Array      | Renders into  | What it is                           |
+| ---------- | ------------- | ------------------------------------ |
+| `PROJECTS` | `#work-cards` | Case studies — each has a live `url` |
+| `WORDS`    | `#rotator`    | Rotating headline words              |
+
+`PERSONAL` and `TALKS` are still in the file but **nothing renders them** — the
+Personal Works and Events sections were removed from the page. The data, the
+images and the CSS they used are all still here, so either section can come
+back by re-adding its `<section>`, its nav link, and a `renderCards()` call in
+the boot block at the bottom of `script.js`.
 
 To add or edit a project, edit the `PROJECTS` array — not the HTML. Clicking a
 card opens its case sheet, built from `summary`, `stats`, `did`, `tags`, `url`.
