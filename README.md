@@ -88,6 +88,17 @@ npm run sync:tokens
 This expects `../HazeDesignSystem` to exist next to this folder. Run
 `npm run build` afterwards.
 
+## Typefaces
+
+Poppins and JetBrains Mono come from Haze. **Newsreader is the one face that
+does not** — it is the display serif for the hero, card titles, the contact
+headline and case-sheet titles, borrowed from the reference layout where the
+big serif headline does most of the work. It is exposed as `--serif` in
+`style.css`; swap that one value to drop it.
+
+Note that the reference keeps *card* titles in its sans and uses the serif only
+for prose titles. Here the serif is on card titles too, by choice.
+
 Site-level values alias onto those roles in the `:root` block at the top of
 `style.css` — nothing there holds a literal brand colour, so the light/dark
 swap and the contrast floor both come from the design system.
