@@ -478,8 +478,8 @@ function motionBody(kind) {
         '<circle class="rp line" cx="0" cy="0" r="46" stroke-width="8" opacity="0"/>' +
         '<path class="halo" d="' + PTR + '" fill="none" stroke-width="17" stroke-linejoin="round"/>' +
         '<path class="ink" d="' + PTR + '"/>' +
-        '<rect class="ink" x="40" y="56" width="158" height="56" rx="16"/>' +
-        '<text class="on" x="60" y="94" font-size="32">Hazel</text>' +
+        '<rect class="ink" x="40" y="56" width="132" height="56" rx="16"/>' +
+        '<text class="on" x="106" y="95" text-anchor="middle">Hazel</text>' +
         '</g></g></g>';
 
     /* The dev portal's own landing page types a clone-install-serve sequence
