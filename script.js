@@ -394,12 +394,19 @@ const PTR = 'M0 0 56 31 33 38 21 60Z';
 /* Shapes are drawn big: a card renders this 2400-unit box at roughly 360px,
    so anything under ~60 units disappears. The pointer glyph is drawn at its
    natural size and scaled up as a group, which keeps the drift distances in
-   the outer coordinate system where they belong. */
+   the outer coordinate system where they belong.
+
+   Judge the cursor's scale by the whole group, not the arrow. The arrow is
+   the small part of it; the name chip beside it is most of the width, so a
+   scale that looks fine on the arrow alone still lands a wide badge across a
+   quarter of the card. Measured on a 478px thumb: at 1.3 the group is ~68px
+   across (14% of the card) and the arrow ~14px, about the size of a real
+   cursor on a real screen. */
 
 function motionBody(kind) {
   switch (kind) {
     case 'cursor':
-      return '<g transform="translate(380 150)"><g class="mv"><g transform="scale(2.1)">' +
+      return '<g transform="translate(380 150)"><g class="mv"><g transform="scale(1.3)">' +
         '<circle class="rp line" cx="0" cy="0" r="46" stroke-width="8" opacity="0"/>' +
         '<path class="halo" d="' + PTR + '" fill="none" stroke-width="17" stroke-linejoin="round"/>' +
         '<path class="ink" d="' + PTR + '"/>' +
