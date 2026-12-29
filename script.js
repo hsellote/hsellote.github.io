@@ -203,6 +203,12 @@ const TALKS = [
   }
 ];
 
+/* PERSONAL and TALKS are kept on purpose. The Personal Works and Events
+   sections were removed from the page, but the data and its images are still
+   in the repo so either can be restored by re-adding its <section>, its nav
+   link, and a renderCards() call in the boot block at the bottom of this file.
+   Nothing below renders them today. */
+
 /* Personal projects — concepts and studies from behance.net/hazelnut11. */
 const PERSONAL = [
   {
@@ -341,7 +347,7 @@ const esc = (s) => String(s)
   .replace(/"/g, '&quot;');
 
 const byId = {};
-PROJECTS.concat(PERSONAL).forEach((p) => { byId[p.id] = p; });
+PROJECTS.forEach((p) => { byId[p.id] = p; });
 
 /* ----------------------------------------------------------- cover motion
 
@@ -506,26 +512,6 @@ function wireShotFallback(mount) {
       thumb.insertAdjacentHTML('afterbegin', '<span>' + esc(initials(name || '—')) + '</span>');
     });
   });
-}
-
-function renderEvents() {
-  const mount = document.getElementById('events-cards');
-  if (!mount) return;
-  mount.innerHTML = TALKS.map((t) => (
-    '<figure class="event reveal">' +
-      '<span class="thumb">' +
-        '<img src="' + esc(t.shot) + '" alt="" loading="lazy" decoding="async" />' +
-      '</span>' +
-      '<figcaption class="card-text">' +
-        '<span class="kind">' + esc(t.kind) + ' · ' + esc(t.date) + '</span>' +
-        '<span class="card-title">' + esc(t.name) + '</span>' +
-        '<span class="where">' + esc(t.org) + '<br />' + esc(t.venue) + '</span>' +
-      '</figcaption>' +
-    '</figure>'
-  )).join('');
-  wireShotFallback(mount);
-  const c = document.getElementById('eventsCount');
-  if (c) c.textContent = String(TALKS.length).padStart(2, '0') + ' attended';
 }
 
 /* ------------------------------------------------------------ case sheet */
@@ -727,8 +713,6 @@ function wireRotator() {
 
 document.addEventListener('DOMContentLoaded', () => {
   renderCards('work-cards', PROJECTS, 'workCount');
-  renderCards('personal-cards', PERSONAL, 'personalCount');
-  renderEvents();
 
   // Theme: the inline head script already set the class; sync the label.
   setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light', false);
