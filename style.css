@@ -31,9 +31,8 @@
   --shadow: 0 1px 1px rgb(0 0 0 / .03), 0 6px 24px rgb(0 0 0 / .07);
 
   --sans: var(--font-sans);
-  --mono: var(--font-mono);
-  /* Display face for the hero and titles. Not a Haze role — Haze sets the
-     colour and the sans/mono pair, and this sits beside them. It falls back
+  /* Face for the hero, titles and small labels (dates, counts, captions).
+     Not a Haze role — Haze sets the colour and the body sans. It falls back
      to the Haze sans rather than to a generic, so a failed webfont lands on
      Poppins instead of on the system UI font. */
   --display: 'Open Sans', var(--font-sans), system-ui, sans-serif;
@@ -81,8 +80,6 @@ a:hover { color: var(--accent-hover); }
 .dark :focus-visible { outline-color: var(--accent); }
 
 img { max-width: 100%; }
-
-.mono { font-family: var(--mono); font-weight: 400; }
 
 .sr-only {
   position: absolute;
@@ -170,6 +167,7 @@ img { max-width: 100%; }
 }
 .nav .role {
   flex: 1 0 100%;
+  font-family: var(--display);
   margin: -4px 0 0;
   font-size: 13px;
   color: var(--faint);
@@ -326,7 +324,7 @@ img { max-width: 100%; }
   color: var(--olive);
 }
 .sec-head .count {
-  font-family: var(--mono);
+  font-family: var(--display);
   font-size: 13px;
   color: var(--faint);
 }
@@ -385,7 +383,7 @@ img { max-width: 100%; }
 }
 .card-year {
   flex: none;
-  font-family: var(--mono);
+  font-family: var(--display);
   font-size: 13px;
   color: var(--faint);
 }
@@ -425,7 +423,7 @@ img { max-width: 100%; }
   background: color-mix(in srgb, var(--accent) 12%, var(--bg));
 }
 .thumb.empty span {
-  font-family: var(--mono);
+  font-family: var(--display);
   font-size: 28px;
   letter-spacing: 0.08em;
   color: color-mix(in srgb, var(--ink) 45%, transparent);
@@ -445,7 +443,7 @@ img { max-width: 100%; }
 .row:last-child { border-bottom: 1px solid var(--line); }
 .row .when {
   flex: 0 0 132px;
-  font-family: var(--mono);
+  font-family: var(--display);
   font-size: 13px;
   color: var(--faint);
 }
@@ -531,7 +529,7 @@ img { max-width: 100%; }
 }
 .event .card-text { gap: 2px; }
 .event .kind {
-  font-family: var(--mono);
+  font-family: var(--display);
   font-size: 12px;
   color: var(--olive);
 }
@@ -602,7 +600,7 @@ img { max-width: 100%; }
   padding-top: 20px;
   border-top: 1px solid var(--line);
   font-size: 13px;
-  font-family: var(--mono);
+  font-family: var(--display);
   color: var(--faint);
 }
 
@@ -1009,7 +1007,7 @@ img { max-width: 100%; }
 
 /* The pointer's name chip: accent plate, on-accent lettering. */
 .motion text {
-  font-family: var(--mono);
+  font-family: var(--display);
   font-size: 30px;
   font-weight: 500;
 }
@@ -1145,7 +1143,7 @@ img { max-width: 100%; }
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.cs-stats span { font-family: var(--mono); font-size: 12px; color: var(--faint); }
+.cs-stats span { font-family: var(--display); font-size: 12px; color: var(--faint); }
 
 .cs.cta { margin-top: 64px; padding-top: 40px; border-top: 1px solid var(--line); }
 .cs .cta-actions { margin-top: 8px; }

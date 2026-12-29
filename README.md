@@ -147,11 +147,11 @@ This expects `../HazeDesignSystem` to exist next to this folder. Run
 
 ## Typefaces
 
-Poppins and JetBrains Mono come from Haze. **Open Sans is the one face that
-does not** — it is the display face for the hero, card titles, the contact
-headline, and the case-page titles and stat figures. It is exposed as
-`--display` in `style.css`; swap that one value to change every headline at
-once. It falls back to the Haze sans rather than to a generic, so a failed
+Poppins, the body face, comes from Haze. **Open Sans does not** — it sets the
+hero, card titles, the contact headline, the case-page titles and stat
+figures, and every small label (dates, counts, the role line, the cursor's
+name). It is exposed as `--display` in `style.css`; swap that one value to
+change them all at once. Haze's JetBrains Mono is not used or loaded here. It falls back to the Haze sans rather than to a generic, so a failed
 webfont lands on Poppins instead of on the system UI font.
 
 This replaced Newsreader, a serif. Three things had to move with it, and they
