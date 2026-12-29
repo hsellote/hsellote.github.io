@@ -940,6 +940,30 @@ img { max-width: 100%; }
   90%       { transform: scaleX(.04); }
 }
 
+/* Terminal running its own lines, after the dev portal's landing page: a
+   highlight snaps from one line to the next down the clone-install-serve
+   sequence, under a block caret that blinks the whole time. The y steps are
+   the line spacing of the terminal in that cover shot. */
+.m-term .step {
+  animation: m-step 8s var(--ease) infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes m-step {
+  0%        { transform: translateY(0); opacity: 0; }
+  3%, 11%   { transform: translateY(0); opacity: .26; }
+  12%, 23%  { transform: translateY(48px); opacity: .26; }
+  24%, 35%  { transform: translateY(97px); opacity: .26; }
+  36%, 47%  { transform: translateY(145px); opacity: .26; }
+  48%, 59%  { transform: translateY(195px); opacity: .26; }
+  60%, 71%  { transform: translateY(243px); opacity: .26; }
+  72%, 86%  { transform: translateY(291px); opacity: .26; }
+  92%, 100% { transform: translateY(291px); opacity: 0; }
+}
+.m-term .cr {
+  animation: m-caret 1.05s steps(1, end) infinite;
+  animation-delay: var(--d, 0s);
+}
+
 /* Phase offsets. A shape tagged .p1/.p2/.p3 starts that much later than its
    siblings, so the ripples, frames and chips in one cover run in sequence
    rather than together. These must stay after the rules above to win. */
@@ -965,4 +989,6 @@ img { max-width: 100%; }
   .motion * { animation: none !important; }
   .m-cursor .rp, .m-tap .tp, .m-tap .nub { opacity: 0; }
   .m-scan .fr, .m-float .ch, .m-type .fill { opacity: .5; }
+  .m-term .step { opacity: .22; }
+  .m-term .cr { opacity: .9; }
 }

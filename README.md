@@ -44,9 +44,17 @@ card opens its case sheet, built from `summary`, `stats`, `did`, `tags`, `url`.
 ## Cover motion
 
 Each project cover runs an animated SVG layer over its real screenshot. There
-are five kinds — `cursor`, `tap`, `scan`, `float`, `type` — picked per project
-by `motionKind()` in `script.js`: an explicit entry in `MOTION_BY_ID` first,
-otherwise inferred from the project's `tags`.
+are six kinds — `cursor`, `tap`, `scan`, `float`, `type`, `term` — picked per
+project by `motionKind()` in `script.js`: an explicit entry in `MOTION_BY_ID`
+first, otherwise inferred from the project's `tags`.
+
+`term` is the odd one out: instead of floating over the shot anywhere, its
+coordinates are **registered to the terminal in `work-devportal.png`**, so a
+highlight steps down that terminal's real lines under a blinking caret, the way
+the Dev Portal's own landing page types itself out. It works because the card's
+2400 x 1180 box and that 2000 x 983 shot share an aspect ratio, so `object-fit:
+cover` crops almost nothing. Replace that screenshot and the overlay will drift
+off the lines.
 
 Two things are easy to get wrong here:
 
