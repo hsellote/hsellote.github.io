@@ -559,6 +559,14 @@ function openCase(id) {
     html += '<h4>What I did</h4><ul>' +
       p.did.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ul>';
   }
+  // Several personal pieces carry a gallery beyond the cover shot; without
+  // this they would sit in the data unseen.
+  if (p.shots && p.shots.length) {
+    html += '<h4>From the project</h4><div class="sheet__gallery' +
+      (p.layout === 'grid' ? ' grid' : '') + '">' +
+      p.shots.map((s) => '<img src="' + esc(s) + '" alt="" loading="lazy" />').join('') +
+      '</div>';
+  }
   if (p.tags && p.tags.length) {
     html += '<div class="sheet__tags">' +
       p.tags.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div>';

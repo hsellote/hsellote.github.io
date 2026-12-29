@@ -699,6 +699,23 @@ img { max-width: 100%; }
   font-size: 12px;
   color: var(--faint);
 }
+/* Gallery inside a case sheet: the extra shots a project carries beyond its
+   cover. `layout: 'grid'` entries are phone screens, so they go two-up. */
+.sheet__gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.sheet__gallery.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sheet__gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
 .sheet__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
 .sheet__tags span {
   padding: 3px 10px;
