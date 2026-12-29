@@ -48,8 +48,8 @@ card opens its case sheet, built from `summary`, `stats`, `did`, `tags`, `url`.
 ## Cover motion
 
 Each project cover runs an animated SVG layer over its real screenshot. There
-are six kinds — `cursor`, `tap`, `scan`, `float`, `type`, `term` — picked per
-project by `motionKind()` in `script.js`: an explicit entry in `MOTION_BY_ID`
+are seven kinds — `cursor`, `tap`, `scan`, `float`, `type`, `term`, `replay` —
+picked per project by `motionKind()` in `script.js`: an explicit entry in `MOTION_BY_ID`
 first, otherwise inferred from the project's `tags`.
 
 `term` is the odd one out: instead of floating over the shot anywhere, its
@@ -60,6 +60,14 @@ the Dev Portal's own landing page types itself out. It works because the card's
 cover` crops almost nothing. Replace that screenshot and the overlay will drift
 off the lines.
 
+`replay` (NTV360) is registered too, and goes further: it replays the light-mode
+half of a screen recording. The cursor stops where it stopped in the video, and
+each click swaps in the chart title and axis labels cut from the matching frame.
+Those crops, plus three chart tooltips, are packed in `assets/ntv360-states.png`.
+All its coordinates are recording pixels (3360 wide), so `work-ntv360.png` and
+the sprite have to be replaced together. Its colours ignore the site theme on
+purpose, because the dashboard under it is always light.
+
 Two things are easy to get wrong here:
 
 - **The keyframes live in `style.css`, not in the SVG.** An SVG `<style>`
@@ -67,7 +75,7 @@ Two things are easy to get wrong here:
   collide between cards. `script.js` emits only shapes and class names.
 - **Shapes are drawn big.** A card renders the 2400-unit viewBox at roughly
   360px, so anything under ~60 units vanishes. The pointer glyph is drawn at
-  natural size inside a `scale(3.4)` group, which keeps the drift distances in
+  natural size inside a `scale(1.3)` group, which keeps the drift distances in
   the outer coordinate system.
 
 Each card gets its own `--d` phase offset so a grid never animates in lockstep,

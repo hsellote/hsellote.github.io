@@ -33,7 +33,7 @@ const PROJECTS = [
   },
   {
     id: 'ntv360', shot: 'assets/work-ntv360.png', name: 'NTV360', mode: 'Team', years: '2023 — Now',
-    role: 'Senior UI/UX Designer', shotHint: 'NTV360 sign-in',
+    role: 'Senior UI/UX Designer', shotHint: 'NTV360 admin dashboard in light mode: host, dealer, advertiser and license totals above a monthly growth chart',
     tags: ['SaaS', 'User research', 'Design systems', 'AI integration'],
     summary: 'End-to-end design for a web-based SaaS ecosystem: research, user flows, wireframes, and a component library the team ships from.',
     did: [
@@ -371,7 +371,7 @@ const MOTION_BY_ID = {
   'devportal': 'term',
   'component-pantry': 'scan',
   'haze-ds': 'scan',
-  'ntv360': 'cursor',
+  'ntv360': 'replay',
   'smyls': 'type',
   'ascend': 'cursor',
   'minbolig': 'tap',
@@ -403,6 +403,40 @@ const PTR = 'M0 0 56 31 33 38 21 60Z';
    across (14% of the card) and the arrow ~14px, about the size of a real
    cursor on a real screen. */
 
+/* NTV360 replays a screen recording of the real dashboard. Everything in here
+   is in the recording's own pixels (3360 wide); the outer group in the
+   'replay' case maps that onto the card. Clicking a KPI card changes only the
+   chart's title block and axis labels, so those are small crops from the video
+   packed into one sprite, along with the three chart tooltips. */
+const REPLAY_SPRITE = 'assets/ntv360-states.png';
+const REPLAY_CARD_X = [40.5, 864.5, 1688.5, 2512.5];
+
+function replayCrop(x, y, w, h, sx, sy) {
+  return '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" ' +
+    'viewBox="' + [sx, sy, w, h].join(' ') + '">' +
+    '<image href="' + REPLAY_SPRITE + '" width="800" height="960"/></svg>';
+}
+
+// n: 0 hosts (the cover's own chart; its selected outline was edited out so this
+// one can move), then 1 dealers, 2 advertisers, 3 licenses
+function replayState(n) {
+  return '<g class="st st' + n + '">' +
+    (n ? replayCrop(70, 725, 790, 105, 0, (n - 1) * 110) +
+      replayCrop(130, 835, 50, 610, (n - 1) * 60, 340) : '') +
+    '<rect class="sel" x="' + REPLAY_CARD_X[n] + '" y="368" width="782" height="279" rx="20"/></g>';
+}
+
+// n: sprite row; x: the month's guide line; box: tooltip left edge; up/down: the two points
+function replayTip(n, x, box, up, down) {
+  return '<g class="tip tip' + n + '">' +
+    '<rect class="band" x="' + (x - 93.5) + '" y="858" width="187" height="572"/>' +
+    '<path class="guide" d="M' + x + ' 858V1430"/>' +
+    '<circle class="pt up" cx="' + x + '" cy="' + up + '" r="10"/>' +
+    '<circle class="pt down" cx="' + x + '" cy="' + down + '" r="10"/>' +
+    '<rect class="box" x="' + box + '" y="883" width="338" height="162" rx="14"/>' +
+    replayCrop(box + 12, 895, 314, 138, 200, 340 + n * 170) + '</g>';
+}
+
 function motionBody(kind) {
   switch (kind) {
     case 'cursor':
@@ -422,6 +456,15 @@ function motionBody(kind) {
     case 'term':
       return '<g><rect class="step ink" x="1378" y="450" width="840" height="36" rx="9" opacity="0"/></g>' +
         '<rect class="cr ink" x="1422" y="792" width="17" height="34"/>';
+
+    case 'replay':
+      return '<g transform="scale(.714286) translate(0 -6)">' +
+        [0, 1, 2, 3].map(replayState).join('') +
+        replayTip(0, 1589, 1223, 895, 1351) +
+        replayTip(1, 1214, 1244, 934, 1277) +
+        replayTip(2, 467, 496, 1010, 1277) +
+        '<g class="mv"><circle class="rp" cx="0" cy="0" r="80"/>' +
+        '<path class="ptr" d="' + PTR + '" transform="scale(1.55)"/></g></g>';
 
     case 'tap':
       return ['', 'p1', 'p2'].map((ph, n) => {

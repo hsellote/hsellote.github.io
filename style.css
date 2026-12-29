@@ -820,6 +820,71 @@ img { max-width: 100%; }
   animation-delay: var(--d, 0s);
 }
 
+/* NTV360: a replay of the light-mode half of a screen recording. The cursor
+   stops where it stopped in the video, each click selects a KPI card and swaps
+   the chart's title and axis, then it hovers three months on the chart. All
+   distances are recording pixels. The colours do not follow the site theme,
+   because the dashboard underneath is always light: the cursor uses fixed Haze
+   ramp steps, and the literals are the dashboard's own UI colours. */
+.m-replay { --t: 15s; }
+.m-replay .sel { fill: none; stroke: #be123c; stroke-width: 9; }
+.m-replay .band { fill: #0f172a; opacity: .06; }
+.m-replay .guide { fill: none; stroke: #334155; stroke-width: 3; stroke-dasharray: 8 6; }
+.m-replay .pt { stroke: #fff; stroke-width: 5; }
+.m-replay .up { fill: #6fd64f; }
+.m-replay .down { fill: #ea652b; }
+.m-replay .box { fill: #fff; stroke: #e2e8f0; stroke-width: 2; }
+.m-replay .ptr { fill: var(--neutral-950); stroke: #fff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
+.m-replay .rp { fill: var(--brand-600); opacity: 0; }
+.m-replay .st, .m-replay .tip { opacity: 0; }
+.m-replay .st0 { opacity: 1; }
+.m-replay .mv { transform: translate(600px, 580px); }
+
+.m-replay .mv, .m-replay .rp, .m-replay .st, .m-replay .tip {
+  animation: var(--t) linear var(--d, 0s) infinite;
+}
+.m-replay .mv { animation-name: m-replay-path; animation-timing-function: cubic-bezier(.5, .05, .2, 1); }
+@keyframes m-replay-path {
+  0%, 3%    { transform: translate(600px, 580px); }   /* Total Hosts */
+  12%, 17%  { transform: translate(1424px, 584px); }  /* Total Dealers */
+  25%, 30%  { transform: translate(2213px, 536px); }  /* Total Advertisers */
+  38%, 43%  { transform: translate(2721px, 521px); }  /* Total Licenses */
+  53%, 60%  { transform: translate(1491px, 1066px); } /* chart, Aug */
+  66%, 73%  { transform: translate(1166px, 1076px); } /* chart, Jun */
+  80%, 87%  { transform: translate(401px, 1049px); }  /* chart, Feb */
+  94%, 100% { transform: translate(600px, 580px); }
+}
+/* One pulse per click, timed to the state changes below. */
+.m-replay .rp { animation-name: m-replay-click; }
+@keyframes m-replay-click {
+  0%, 13.9%  { transform: scale(.2); opacity: 0; }
+  14%        { transform: scale(.2); opacity: .55; }
+  18%        { transform: scale(1);  opacity: 0; }
+  26.9%      { transform: scale(.2); opacity: 0; }
+  27%        { transform: scale(.2); opacity: .55; }
+  31%        { transform: scale(1);  opacity: 0; }
+  39.9%      { transform: scale(.2); opacity: 0; }
+  40%        { transform: scale(.2); opacity: .55; }
+  44%        { transform: scale(1);  opacity: 0; }
+  94.9%      { transform: scale(.2); opacity: 0; }
+  95%        { transform: scale(.2); opacity: .55; }
+  99%, 100%  { transform: scale(1);  opacity: 0; }
+}
+.m-replay .st0 { animation-name: m-replay-st0; }
+.m-replay .st1 { animation-name: m-replay-st1; }
+.m-replay .st2 { animation-name: m-replay-st2; }
+.m-replay .st3 { animation-name: m-replay-st3; }
+@keyframes m-replay-st0 { 0%, 14% { opacity: 1; } 14.01%, 95% { opacity: 0; } 95.01%, 100% { opacity: 1; } }
+@keyframes m-replay-st1 { 0%, 14% { opacity: 0; } 14.01%, 27% { opacity: 1; } 27.01%, 100% { opacity: 0; } }
+@keyframes m-replay-st2 { 0%, 27% { opacity: 0; } 27.01%, 40% { opacity: 1; } 40.01%, 100% { opacity: 0; } }
+@keyframes m-replay-st3 { 0%, 40% { opacity: 0; } 40.01%, 95% { opacity: 1; } 95.01%, 100% { opacity: 0; } }
+.m-replay .tip0 { animation-name: m-replay-tip0; }
+.m-replay .tip1 { animation-name: m-replay-tip1; }
+.m-replay .tip2 { animation-name: m-replay-tip2; }
+@keyframes m-replay-tip0 { 0%, 50% { opacity: 0; } 51%, 61% { opacity: 1; } 62%, 100% { opacity: 0; } }
+@keyframes m-replay-tip1 { 0%, 63% { opacity: 0; } 64%, 74% { opacity: 1; } 75%, 100% { opacity: 0; } }
+@keyframes m-replay-tip2 { 0%, 77% { opacity: 0; } 78%, 88% { opacity: 1; } 89%, 100% { opacity: 0; } }
+
 /* Phase offsets. A shape tagged .p1/.p2/.p3 starts that much later than its
    siblings, so the ripples, frames and chips in one cover run in sequence
    rather than together. These must stay after the rules above to win. */
