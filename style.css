@@ -276,6 +276,7 @@ img { max-width: 100%; }
   color: var(--faint);
 }
 .hero .hero-meta {
+  font-family: var(--display);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
