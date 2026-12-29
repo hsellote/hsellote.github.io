@@ -885,6 +885,59 @@ img { max-width: 100%; }
 @keyframes m-replay-tip1 { 0%, 63% { opacity: 0; } 64%, 74% { opacity: 1; } 75%, 100% { opacity: 0; } }
 @keyframes m-replay-tip2 { 0%, 77% { opacity: 0; } 78%, 88% { opacity: 1; } 89%, 100% { opacity: 0; } }
 
+/* NTV360 Directory: opens the attention panel, reads it, closes it, then
+   scrolls the dashboard down to the app grid and back. Cursor stops and scroll
+   distances are recording pixels. Like the replay above, the colours belong to
+   the screenshot, which is always dark, so they ignore the site theme. */
+.m-browse { --t: 20s; }
+.m-browse .ptr { fill: var(--neutral-950); stroke: #fff; stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
+.m-browse .rp { fill: #ff6b35; opacity: 0; }
+.m-browse .dim { fill: #050a18; opacity: 0; }
+.m-browse .panel { transform: translateX(900px); }
+.m-browse .mv { transform: translate(1830px, 790px); }
+
+.m-browse .mv, .m-browse .rp, .m-browse .dim, .m-browse .panel, .m-browse .page {
+  animation: var(--t) linear var(--d, 0s) infinite;
+}
+.m-browse .mv { animation-name: m-browse-path; animation-timing-function: cubic-bezier(.5, .05, .2, 1); }
+@keyframes m-browse-path {
+  0%, 3%    { transform: translate(1830px, 790px); }
+  10%, 14%  { transform: translate(3214px, 157px); }  /* Needs your attention */
+  20%, 25%  { transform: translate(3076px, 629px); }  /* reading the panel */
+  29%, 33%  { transform: translate(3132px, 799px); }
+  38%, 41%  { transform: translate(3277px, 119px); }  /* close */
+  47%, 100% { transform: translate(1830px, 790px); }  /* stays put while scrolling */
+}
+.m-browse .rp { animation-name: m-browse-click; }
+@keyframes m-browse-click {
+  0%, 11.9%  { transform: scale(.2); opacity: 0; }
+  12%        { transform: scale(.2); opacity: .7; }
+  15%        { transform: scale(1);  opacity: 0; }
+  39.9%      { transform: scale(.2); opacity: 0; }
+  40%        { transform: scale(.2); opacity: .7; }
+  43%, 100%  { transform: scale(1);  opacity: 0; }
+}
+.m-browse .panel { animation-name: m-browse-panel; animation-timing-function: var(--ease); }
+@keyframes m-browse-panel {
+  0%, 12.5%  { transform: translateX(900px); }
+  15%, 40.5% { transform: translateX(0); }
+  43%, 100%  { transform: translateX(900px); }
+}
+.m-browse .dim { animation-name: m-browse-dim; }
+@keyframes m-browse-dim {
+  0%, 12.5%  { opacity: 0; }
+  14.5%, 40.5% { opacity: .68; }
+  42.5%, 100% { opacity: 0; }
+}
+.m-browse .page { animation-name: m-browse-scroll; animation-timing-function: cubic-bezier(.45, .05, .25, 1); }
+@keyframes m-browse-scroll {
+  0%, 50%   { transform: translateY(0); }
+  56%, 61%  { transform: translateY(-1640px); }  /* Dashboard V2, GBP */
+  67%, 72%  { transform: translateY(-2720px); }  /* Proposals, Prospects, Ads */
+  79%, 88%  { transform: translateY(-4430px); }  /* Every app at a glance */
+  96%, 100% { transform: translateY(0); }
+}
+
 /* Phase offsets. A shape tagged .p1/.p2/.p3 starts that much later than its
    siblings, so the ripples, frames and chips in one cover run in sequence
    rather than together. These must stay after the rules above to win. */

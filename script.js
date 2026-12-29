@@ -45,6 +45,19 @@ const PROJECTS = [
     stats: [['50%', 'Faster to prototype'], ['1', 'Shared library'], ['3 yrs', 'Ownership']]
   },
   {
+    id: 'ntv360-directory', shot: 'assets/work-ntv360-directory.png', name: 'NTV360 Directory', mode: 'Team', years: '2026',
+    role: 'Senior UI/UX Designer', shotHint: 'NTV360 Directory dashboard: headline numbers from each app above a monthly summary of growth, sales, advertising and operations',
+    tags: ['Internal tools', 'Dashboard', 'SaaS', 'Design systems'],
+    summary: 'One access point to every N-Compass TV application. Our CEO asked for a single place to open any project or app, and to check growth and downturn, sales, and problems on screens without going through each one.',
+    did: [
+      'Brought all 24 apps into one directory, grouped by category, with a headline number for each app and one click to open it.',
+      'Opened the dashboard with a plain summary of the month: growth, sales, advertising and operations, each marked as on track or needing a look.',
+      'Designed a \u201cNeeds your attention\u201d panel that lists problems by severity, from offline screens to failed syncs, and links each one to the app where it gets fixed.',
+      'Built it with the NTV360 design components, so it looks and behaves like the product people already know.'
+    ],
+    stats: [['24', 'Apps in one place'], ['4', 'Business areas tracked'], ['1', 'Access point']]
+  },
+  {
     id: 'handvaerker', shot: 'assets/work-handvaerker-dk.png', name: 'Håndværker PH', mode: 'Solo', years: '2021 — 2023',
     role: 'UI/UX, Web & Graphics Designer', shotHint: 'Håndværker PH screens',
     tags: ['Web app', 'Mobile', 'Motion'],
@@ -372,6 +385,7 @@ const MOTION_BY_ID = {
   'component-pantry': 'scan',
   'haze-ds': 'scan',
   'ntv360': 'replay',
+  'ntv360-directory': 'browse',
   'smyls': 'type',
   'ascend': 'cursor',
   'minbolig': 'tap',
@@ -463,6 +477,17 @@ function motionBody(kind) {
         replayTip(0, 1589, 1223, 895, 1351) +
         replayTip(1, 1214, 1244, 934, 1277) +
         replayTip(2, 467, 496, 1010, 1277) +
+        '<g class="mv"><circle class="rp" cx="0" cy="0" r="80"/>' +
+        '<path class="ptr" d="' + PTR + '" transform="scale(1.55)"/></g></g>';
+
+    /* NTV360 Directory, also from a recording and also in recording pixels.
+       The page is the full dashboard stitched from the video's scroll, moving
+       behind the cover's own sidebar; the panel slides in over both. */
+    case 'browse':
+      return '<g transform="scale(.714286) translate(0 -6)">' +
+        '<g class="page"><image href="assets/ntv360-directory-page.jpg" x="480" y="6" width="2856" height="6092"/></g>' +
+        '<rect class="dim" x="0" y="0" width="3360" height="1702"/>' +
+        '<g class="panel"><image href="assets/ntv360-directory-panel.jpg" x="2480" y="6" width="880" height="1652"/></g>' +
         '<g class="mv"><circle class="rp" cx="0" cy="0" r="80"/>' +
         '<path class="ptr" d="' + PTR + '" transform="scale(1.55)"/></g></g>';
 

@@ -48,8 +48,8 @@ card opens its case sheet, built from `summary`, `stats`, `did`, `tags`, `url`.
 ## Cover motion
 
 Each project cover runs an animated SVG layer over its real screenshot. There
-are seven kinds — `cursor`, `tap`, `scan`, `float`, `type`, `term`, `replay` —
-picked per project by `motionKind()` in `script.js`: an explicit entry in `MOTION_BY_ID`
+are eight kinds — `cursor`, `tap`, `scan`, `float`, `type`, `term`, `replay`,
+`browse` — picked per project by `motionKind()` in `script.js`: an explicit entry in `MOTION_BY_ID`
 first, otherwise inferred from the project's `tags`.
 
 `term` is the odd one out: instead of floating over the shot anywhere, its
@@ -67,6 +67,11 @@ Those crops, plus three chart tooltips, are packed in `assets/ntv360-states.png`
 All its coordinates are recording pixels (3360 wide), so `work-ntv360.png` and
 the sprite have to be replaced together. Its colours ignore the site theme on
 purpose, because the dashboard under it is always light.
+
+`browse` (NTV360 Directory) works the same way from its own recording. It opens
+the attention panel, then scrolls the whole dashboard, which was stitched from
+the video into `assets/ntv360-directory-page.jpg`. Replace that file, the
+`-panel.jpg` and `work-ntv360-directory.png` together.
 
 Two things are easy to get wrong here:
 
