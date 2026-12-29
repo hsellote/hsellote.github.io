@@ -4,6 +4,20 @@
 
 const PROJECTS = [
   {
+    id: 'devportal', shot: 'assets/work-devportal.png', name: 'NCompassTV Dev Portal', mode: 'Team', years: 'Live',
+    role: 'Senior UI/UX Designer', shotHint: 'NCompassTV Dev Portal landing',
+    url: 'https://knowledge-base-ui-roan.vercel.app/', host: 'knowledge-base-ui-roan.vercel.app',
+    tags: ['Internal tools', 'Documentation', 'Web app'],
+    summary: 'The internal developer platform for N-Compass TV — documentation, coding standards, a project registry and onboarding guides for all seven engineering and design teams, in one place instead of in people\u2019s heads.',
+    did: [
+      'Gave each of the seven teams — frontend, backend, web, QA, R&D, UI/UX and Pi Player — its own documentation surface, structured the same way: stack, getting started, folder architecture, coding patterns.',
+      'Designed the project registry as live cards carrying status, stack, contacts and first steps, so an engineer can find the owner of any app without asking around.',
+      'Shaped the onboarding path so a new engineer or designer reaches a running local build in hours rather than days.',
+      'Set the landing page around a terminal that types out the real clone-install-serve sequence, so the portal shows what it is before anyone reads a word.'
+    ],
+    stats: [['7', 'Teams'], ['20+', 'Projects'], ['Angular 21', 'Core stack']]
+  },
+  {
     id: 'component-pantry', shot: 'assets/work-component-pantry.png', name: 'Component Pantry', mode: 'Team', years: '2023 — Now',
     role: 'Senior UI/UX Designer', shotHint: 'Component Pantry docs',
     url: 'https://nctv-strapi.onrender.com/overview/overview-installation', host: 'nctv-strapi.onrender.com',
@@ -357,6 +371,7 @@ PROJECTS.forEach((p) => { byId[p.id] = p; });
    hand each card its own phase through --d. */
 
 const MOTION_BY_ID = {
+  'devportal': 'term',
   'component-pantry': 'scan',
   'haze-ds': 'scan',
   'ntv360': 'cursor',
@@ -387,13 +402,22 @@ const PTR = 'M0 0 56 31 33 38 21 60Z';
 function motionBody(kind) {
   switch (kind) {
     case 'cursor':
-      return '<g transform="translate(380 150)"><g class="mv"><g transform="scale(3.4)">' +
-        '<circle class="rp line" cx="0" cy="0" r="46" stroke-width="7" opacity="0"/>' +
-        '<path class="halo" d="' + PTR + '" fill="none" stroke-width="16" stroke-linejoin="round"/>' +
+      return '<g transform="translate(380 150)"><g class="mv"><g transform="scale(2.1)">' +
+        '<circle class="rp line" cx="0" cy="0" r="46" stroke-width="8" opacity="0"/>' +
+        '<path class="halo" d="' + PTR + '" fill="none" stroke-width="17" stroke-linejoin="round"/>' +
         '<path class="ink" d="' + PTR + '"/>' +
-        '<rect class="ink" x="40" y="56" width="150" height="54" rx="15"/>' +
-        '<text class="on" x="60" y="92" font-size="30">Hazel</text>' +
+        '<rect class="ink" x="40" y="56" width="158" height="56" rx="16"/>' +
+        '<text class="on" x="60" y="94" font-size="32">Hazel</text>' +
         '</g></g></g>';
+
+    /* The dev portal's own landing page types a clone-install-serve sequence
+       into a terminal, line by line, under a blinking block caret. These
+       coordinates sit on the terminal in the cover screenshot: the card's
+       2400 x 1180 box and the 2000 x 983 shot share an aspect, so `cover`
+       crops almost nothing and the overlay stays registered to it. */
+    case 'term':
+      return '<g><rect class="step ink" x="1378" y="450" width="840" height="36" rx="9" opacity="0"/></g>' +
+        '<rect class="cr ink" x="1422" y="792" width="17" height="34"/>';
 
     case 'tap':
       return ['', 'p1', 'p2'].map((ph, n) => {
