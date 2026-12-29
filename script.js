@@ -360,9 +360,6 @@ const esc = (s) => String(s)
   .replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
 
-const byId = {};
-PROJECTS.forEach((p) => { byId[p.id] = p; });
-
 /* ----------------------------------------------------------- cover motion
 
    Every cover carries a motion layer over the real screenshot. The keyframes
@@ -487,8 +484,8 @@ function cardHtml(p, i) {
     : '<span>' + esc(initials(p.name)) + '</span>';
   const thumbCls = p.shot ? 'thumb' : 'thumb empty';
   const meta = (p.tags || []).join(' · ');
-  return '<button class="gcard reveal" type="button" data-id="' + esc(p.id) + '" ' +
-      'aria-label="Open the ' + esc(p.name) + ' case study">' +
+  return '<a class="gcard reveal" href="/works/' + esc(p.id) + '/" data-id="' + esc(p.id) + '" ' +
+      'aria-label="Read the ' + esc(p.name) + ' case study">' +
       '<span class="' + thumbCls + '">' + cover + motionSvg(kind, i) + '</span>' +
       '<span class="card-text">' +
         '<span class="card-head">' +
@@ -497,7 +494,7 @@ function cardHtml(p, i) {
         '</span>' +
         '<span class="card-meta">' + esc(meta) + '</span>' +
       '</span>' +
-    '</button>';
+    '</a>';
 }
 
 function renderCards(mountId, list, countId) {
@@ -536,68 +533,6 @@ function wireShotFallback(mount) {
       thumb.insertAdjacentHTML('afterbegin', '<span>' + esc(initials(name || '—')) + '</span>');
     });
   });
-}
-
-/* ------------------------------------------------------------ case sheet */
-
-const sheet = $('#sheet');
-const sheetTitle = $('#sheet-title');
-const sheetBody = $('#sheet-body');
-let lastFocus = null;
-
-function openCase(id) {
-  const p = byId[id];
-  if (!p) return;
-  lastFocus = document.activeElement;
-  sheetTitle.textContent = p.name;
-
-  const bits = [p.mode, p.role, p.years].filter(Boolean).map(esc).join(' · ');
-  let html = '<p class="sheet__lede">' + esc(p.summary || '') + '</p>';
-
-  if (p.shot) {
-    html = '<div class="sheet__shot"><img src="' + esc(p.shot) + '" alt="' +
-      esc(p.shotHint || p.name) + '" /></div>' + html;
-  }
-  html = '<p class="card-year" style="margin:-8px 0 18px">' + bits + '</p>' + html;
-
-  if (p.stats && p.stats.length) {
-    html += '<div class="sheet__stats">' + p.stats.map((s) => (
-      '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>'
-    )).join('') + '</div>';
-  }
-  if (p.did && p.did.length) {
-    html += '<h4>What I did</h4><ul>' +
-      p.did.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ul>';
-  }
-  // Several personal pieces carry a gallery beyond the cover shot; without
-  // this they would sit in the data unseen.
-  if (p.shots && p.shots.length) {
-    html += '<h4>From the project</h4><div class="sheet__gallery' +
-      (p.layout === 'grid' ? ' grid' : '') + '">' +
-      p.shots.map((s) => '<img src="' + esc(s) + '" alt="" loading="lazy" />').join('') +
-      '</div>';
-  }
-  if (p.tags && p.tags.length) {
-    html += '<div class="sheet__tags">' +
-      p.tags.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div>';
-  }
-  if (p.url) {
-    html += '<div class="cta-actions"><a class="cta-btn primary" href="' + esc(p.url) +
-      '" target="_blank" rel="noopener">' + esc(p.linkLabel || ('Visit ' + (p.host || 'site') + ' ↗')) +
-      '</a></div>';
-  }
-
-  sheetBody.innerHTML = html;
-  sheet.hidden = false;
-  document.body.style.overflow = 'hidden';
-  $('.sheet__x', sheet).focus();
-}
-
-function closeCase() {
-  sheet.hidden = true;
-  sheetBody.innerHTML = '';
-  document.body.style.overflow = '';
-  if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 
 /* ----------------------------------------------------------------- theme */
@@ -715,6 +650,44 @@ function wireScrollSpy() {
   }, { passive: true });
 }
 
+/* ------------------------------------------------ case-page contents list
+
+   Only present on /works/<id>/ pages, where it highlights the section being
+   read. On the home page there is no .toc and this returns straight away. */
+
+function wireToc() {
+  const links = $$('.toc a');
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const map = {};
+  links.forEach((a) => { map[a.getAttribute('href').slice(1)] = a; });
+
+  function setActive(id) {
+    links.forEach((a) => a.removeAttribute('aria-current'));
+    if (map[id]) map[id].setAttribute('aria-current', 'true');
+  }
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
+  }, { rootMargin: '-20% 0px -65% 0px' });
+
+  const ids = Object.keys(map);
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
+  });
+
+  // The last section is short and never reaches the middle of the screen.
+  window.addEventListener('scroll', () => {
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      setActive(ids[ids.length - 1]);
+    }
+  }, { passive: true });
+
+  links.forEach((a) => {
+    a.addEventListener('click', () => setActive(a.getAttribute('href').slice(1)));
+  });
+}
+
 /* -------------------------------------------------------------- rotator */
 
 function wireRotator() {
@@ -747,18 +720,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Cards open their case sheet.
-  document.addEventListener('click', (e) => {
-    const card = e.target.closest ? e.target.closest('.gcard') : null;
-    if (card) { openCase(card.dataset.id); return; }
-    if (e.target.closest && e.target.closest('[data-close]')) closeCase();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !sheet.hidden) closeCase();
-  });
-
   wireCopyEmail();
   wireReveal();
   wireScrollSpy();
+  wireToc();
   wireRotator();
 });

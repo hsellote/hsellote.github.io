@@ -6,19 +6,23 @@ Static portfolio site, built on the Haze Design System.
 
 ## Layout
 
-A single scrolling page — hero, Selected work, Design process, About, Contact.
-A fixed left rail holds the nav; every section shares one left edge and widens
-to `--work-max` so the card grid has room.
+A home page plus one case-study page per project.
+
+The home page is a single scrolling column — hero, Selected work, Design
+process, About, Contact. A fixed left rail holds the nav; every section shares
+one left edge and widens to `--work-max` so the card grid has room. Each work
+card links to `/works/<id>/`.
 
 ```
-index.html        page shell and section markup
+index.html        home page shell and section markup
+works/<id>/       generated case-study pages — do not edit by hand
 script.js         all content (see below) + interactions + cover-motion SVG
 style.css         hand-authored styling, tokens in :root, motion keyframes
 haze/             Haze Design System source (Tailwind v4)
   input.css       entry point — imports tailwindcss + generated tokens
   *.generated.css colour tokens and @theme mapping, synced from HazeDesignSystem
 dist/haze.css     build output — committed, see "Build" below
-tools/            build-css.mjs
+tools/            build-css.mjs, build-works.mjs
 assets/           images, favicon, resume PDF
 ```
 
@@ -68,6 +72,28 @@ Two things are easy to get wrong here:
 
 Each card gets its own `--d` phase offset so a grid never animates in lockstep,
 and every kind freezes under `prefers-reduced-motion`.
+
+## Case-study pages
+
+`tools/build-works.mjs` generates one page per project into `works/<id>/`, from
+the same `PROJECTS` array the cards render from — one source of truth, so a
+page can never drift from its card.
+
+```bash
+npm run build:works
+```
+
+**Never edit a file under `works/` by hand; the next build overwrites it.**
+Edit `PROJECTS` in `script.js` and rebuild. `npm run build` does the CSS and the
+pages together, and the generated pages are committed because Pages serves the
+repo with no build step. Removing a project also deletes its stale page, so a
+dropped project leaves no live URL behind.
+
+Each page carries whatever that project has data for, and nothing it doesn't:
+`summary` becomes the lede, `shot` the cover, `years`/`tags`/`role`/`mode` the
+facts strip, `did[]` the "What I did" section, `stats` the "In numbers" strip,
+and `url` the "See it live" button. Projects with no `did[]` simply have no
+"What I did" section rather than an empty heading.
 
 ## Build
 

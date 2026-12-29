@@ -5,10 +5,11 @@
   "type": "module",
   "description": "Portfolio site, built on the Haze Design System.",
   "scripts": {
-    "build": "node tools/build-css.mjs",
+    "build": "node tools/build-css.mjs && node tools/build-works.mjs",
     "dev": "node tools/build-css.mjs --watch",
     "serve": "python3 -m http.server 8777",
-    "sync:tokens": "cp ../HazeDesignSystem/tailwind/tokens.generated.css ../HazeDesignSystem/tailwind/theme.generated.css haze/ && echo 'tokens synced from HazeDesignSystem'"
+    "sync:tokens": "cp ../HazeDesignSystem/tailwind/tokens.generated.css ../HazeDesignSystem/tailwind/theme.generated.css haze/ && echo 'tokens synced from HazeDesignSystem'",
+    "build:works": "node tools/build-works.mjs"
   },
   "devDependencies": {
     "tailwindcss": "^4.3.3",
