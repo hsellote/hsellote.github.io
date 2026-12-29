@@ -1,4 +1,13 @@
-/* Generates one case-study page per project, into works/<id>/index.html.
+/* Generates every page except the home page:
+ *
+ *   works/<id>/index.html   one case study per project
+ *   process/index.html      body from tools/pages/process.html
+ *   about/index.html        body from tools/pages/about.html
+ *
+ * The last two end with the Contact section, copied from index.html, so its
+ * wording lives in one place.
+ *
+ * ---- Case studies ----
  *
  * The content comes from the PROJECTS array in script.js — the same data the
  * cards on the home page render from — so there is one source of truth and no
@@ -38,16 +47,19 @@ const meta = (s) => esc(String(s).replace(/\s+/g, ' ').trim()).slice(0, 320);
 
 /* ---------------------------- shared chrome ----------------------------- */
 
-const NAV = `  <nav class="nav" aria-label="Primary">
+/* `here` is the nav item to mark as current: work, process or about. */
+const current = (id, here) => (id === here ? ' aria-current="true"' : '');
+
+const NAV = (here) => `  <nav class="nav" aria-label="Primary">
     <a class="name" href="/">
       <img src="/assets/logo.jpg" alt="" />
       <span>Hazel Sellote</span>
     </a>
     <p class="role">UX Designer · Cebu City</p>
     <ul>
-      <li><a href="/#work" aria-current="true">Work</a></li>
-      <li><a href="/#process">Process</a></li>
-      <li><a href="/#about">About</a></li>
+      <li><a href="/#work"${current('work', here)}>Work</a></li>
+      <li><a href="/process/"${current('process', here)}>Process</a></li>
+      <li><a href="/about/"${current('about', here)}>About</a></li>
     </ul>
     <ul>
       <li>
@@ -66,7 +78,7 @@ const NAV = `  <nav class="nav" aria-label="Primary">
     <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
   </button>`;
 
-const HEAD = (title, description) => `<!DOCTYPE html>
+const HEAD = (title, description, here) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -96,7 +108,7 @@ const HEAD = (title, description) => `<!DOCTYPE html>
 
 <div class="page">
 
-${NAV}`;
+${NAV(here)}`;
 
 const FOOT = `
   <footer class="footer">
@@ -197,7 +209,7 @@ ${p.stats.map(([v, k]) => `          <div><b>${esc(v)}</b><span>${esc(k)}</span>
       </section>
 `;
 
-  return `${HEAD(p.name + ' — Hazel Sellote', p.summary || p.name)}
+  return `${HEAD(p.name + ' — Hazel Sellote', p.summary || p.name, 'work')}
 
 ${toc}
 
@@ -209,6 +221,33 @@ ${p.summary ? `      <p class="lede">${esc(p.summary)}</p>\n` : ''}${cover}     
 ${facts.map(([k, v]) => `        <div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('\n')}
       </dl>
 ${body}    </article>
+  </main>
+${FOOT}`;
+}
+
+/* ------------------------- the Process and About pages ------------------ */
+
+function contactSection() {
+  const home = readFileSync(join(ROOT, 'index.html'), 'utf8');
+  const m = home.match(/ {4}<section id="contact"[\s\S]*?<\/section>\n/);
+  if (!m) throw new Error('index.html: could not find the Contact section');
+  // index.html links to its assets relatively; these pages sit one level down.
+  return m[0].replace(/(href|src)="assets\//g, '$1="/assets/');
+}
+
+const PAGES = [
+  ['process', 'Design process', 'How Hazel Sellote works, from discovery through handoff: discover, structure, systemise, design, ship.'],
+  ['about', 'About', 'About Hazel Sellote, a Senior UI/UX Designer based in Cebu City, Philippines.']
+];
+
+function sitePage([id, title, description]) {
+  const body = readFileSync(join(ROOT, 'tools', 'pages', id + '.html'), 'utf8');
+  return `${HEAD(title + ' — Hazel Sellote', description, id)}
+
+  <main class="stack">
+
+${body}
+${contactSection()}
   </main>
 ${FOOT}`;
 }
@@ -234,4 +273,9 @@ for (const p of projects) {
   n++;
 }
 
-console.log(`built ${n} case pages into works/`);
+for (const page of PAGES) {
+  mkdirSync(join(ROOT, page[0]), { recursive: true });
+  writeFileSync(join(ROOT, page[0], 'index.html'), sitePage(page));
+}
+
+console.log(`built ${n} case pages into works/, plus ${PAGES.map((p) => p[0] + '/').join(' and ')}`);

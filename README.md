@@ -6,15 +6,19 @@ Static portfolio site, built on the Haze Design System.
 
 ## Layout
 
-A home page plus one case-study page per project.
+Work, Process and About are separate pages, plus one case study per project.
 
-The home page is a single scrolling column — hero, Selected work, Design
-process, About, Contact. A fixed left rail holds the nav; every section shares
-one left edge and widens to `--work-max` so the card grid has room. Each work
-card links to `/works/<id>/`.
+- `/` is the home page and the Work page: hero, Selected work, Contact.
+- `/process/` and `/about/` each hold their own content, then Contact.
+- `/works/<id>/` is a case study. Each work card links to one.
+
+A fixed left rail holds the nav; every section shares one left edge and widens
+to `--work-max` so the card grid has room. Old `/#process` and `/#about` links
+redirect to the new pages.
 
 ```
 index.html        home page shell and section markup
+process/, about/  generated pages — edit tools/pages/*.html instead
 works/<id>/       generated case-study pages — do not edit by hand
 script.js         all content (see below) + interactions + cover-motion SVG
 style.css         hand-authored styling, tokens in :root, motion keyframes
@@ -22,7 +26,7 @@ haze/             Haze Design System source (Tailwind v4)
   input.css       entry point — imports tailwindcss + generated tokens
   *.generated.css colour tokens and @theme mapping, synced from HazeDesignSystem
 dist/haze.css     build output — committed, see "Build" below
-tools/            build-css.mjs, build-works.mjs
+tools/            build-css.mjs, build-works.mjs, pages/ (Process and About)
 assets/           images, favicon, resume PDF
 ```
 
@@ -90,6 +94,12 @@ Two things are easy to get wrong here:
 
 Each card gets its own `--d` phase offset so a grid never animates in lockstep,
 and every kind freezes under `prefers-reduced-motion`.
+
+## Process and About pages
+
+Edit `tools/pages/process.html` or `tools/pages/about.html`, then run
+`npm run build:works`. Contact is copied from `index.html`, so rebuild after
+changing it there too.
 
 ## Case-study pages
 
