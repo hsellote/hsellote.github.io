@@ -32,6 +32,10 @@
 
   --sans: var(--font-sans);
   --mono: var(--font-mono);
+  /* Display serif for the hero and titles. Not a Haze role — Haze sets the
+     colour and the sans/mono pair; this is the one face borrowed from the
+     reference layout, where the big serif headline does most of the work. */
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
 
   --ease: cubic-bezier(.2, .8, .2, 1);
   --page-max: 960px;
@@ -241,10 +245,12 @@ img { max-width: 100%; }
 }
 .hero h1 {
   margin: 0;
+  font-family: var(--serif);
+  font-optical-sizing: auto;
   font-size: 40px;
-  line-height: 1.2;
+  line-height: 1.22;
   letter-spacing: -0.03em;
-  font-weight: 600;
+  font-weight: 500;
 }
 .hero h1 em {
   font-style: normal;
@@ -366,7 +372,16 @@ img { max-width: 100%; }
   align-items: baseline;
   gap: 12px;
 }
-.card-title { font-weight: 500; }
+/* Set a shade larger than the sans it replaced: Newsreader's x-height is
+   smaller, so matching px would read as a step down beside the meta line. */
+.card-title {
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-size: 17px;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
 .card-year {
   flex: none;
   font-family: var(--mono);
@@ -524,10 +539,12 @@ img { max-width: 100%; }
    must keep its small uppercase treatment. */
 .contact > h2 {
   margin: 0 0 16px;
-  font-size: 32px;
-  line-height: 1.2;
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-size: 34px;
+  line-height: 1.18;
   letter-spacing: -0.03em;
-  font-weight: 600;
+  font-weight: 500;
   text-transform: none;
   color: var(--ink);
 }
@@ -629,8 +646,10 @@ img { max-width: 100%; }
 }
 .sheet__top h3 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 600;
+  font-family: var(--serif);
+  font-optical-sizing: auto;
+  font-size: 25px;
+  font-weight: 500;
   letter-spacing: -0.02em;
 }
 .sheet__x {
@@ -776,7 +795,7 @@ img { max-width: 100%; }
   .cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   .about-grid { grid-template-columns: minmax(0, 1fr) 280px; gap: 56px; }
-  .contact > h2 { font-size: 42px; }
+  .contact > h2 { font-size: 46px; }
 }
 
 /* ------------------------------------------------------- Reduced motion */
