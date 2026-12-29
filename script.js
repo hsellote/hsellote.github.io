@@ -1,4 +1,6 @@
-/* Hazel Sellote — portfolio app shell */
+/* Hazel Sellote — portfolio
+   Data first (projects, talks, personal work), then the page behaviour.
+   Cover-motion keyframes live in style.css; see 'cover motion' below. */
 
 const PROJECTS = [
   {
@@ -201,17 +203,6 @@ const TALKS = [
   }
 ];
 
-const NAV = [
-  { id: 'overview', label: 'Overview', num: '01', count: '' },
-  { id: 'work', label: 'Selected work', num: '02', count: '12' },
-  { id: 'personal', label: 'Personal Works', num: '03', count: '15' },
-  { id: 'process', label: 'Design Process', num: '04', count: '05' },
-  { id: 'about', label: 'About', num: '05', count: '' },
-  { id: 'experience', label: 'Experience', num: '06', count: '09' },
-  { id: 'talks', label: 'UX Design & Events', num: '07', count: '05' },
-  { id: 'contact', label: 'Contact', num: '08', count: '' }
-];
-
 /* Personal projects — concepts and studies from behance.net/hazelnut11. */
 const PERSONAL = [
   {
@@ -337,366 +328,421 @@ const PERSONAL = [
   }
 ];
 
-const FILTERS = ['All', 'SaaS', 'Web app', 'E-commerce', 'Mobile', 'Design systems'];
 const WORDS = ['intuitive', 'scalable', 'high-impact'];
 
+/* ---------------------------------------------------------------- helpers */
+
 const $ = (s, r) => (r || document).querySelector(s);
-const el = (tag, cls, html) => {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (html != null) n.innerHTML = html;
-  return n;
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const esc = (s) => String(s)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;');
+
+const byId = {};
+PROJECTS.concat(PERSONAL).forEach((p) => { byId[p.id] = p; });
+
+/* ----------------------------------------------------------- cover motion
+
+   Every cover carries a motion layer over the real screenshot. The keyframes
+   live in style.css — an SVG <style> inlined into HTML applies to the whole
+   document, so per-card styles would collide. Here we only pick the kind and
+   hand each card its own phase through --d. */
+
+const MOTION_BY_ID = {
+  'component-pantry': 'scan',
+  'haze-ds': 'scan',
+  'ntv360': 'cursor',
+  'smyls': 'type',
+  'ascend': 'cursor',
+  'minbolig': 'tap',
+  'partnerlogin': 'tap'
 };
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-let view = 'overview';
-let tag = 'All';
-let cmdIndex = 0;
-let cmds = [];
-
-/* ---------- navigation ---------- */
-
-function renderNav() {
-  const nav = $('#nav');
-  nav.innerHTML = '';
-  NAV.forEach((n) => {
-    const b = el('button', 'nav__item' + (view === n.id ? ' is-on' : ''));
-    b.type = 'button';
-    b.innerHTML = '<span class="nav__num">' + n.num + '</span><span class="nav__label">' + n.label + '</span><span class="nav__count">' + n.count + '</span>';
-    b.addEventListener('click', () => go(n.id));
-    nav.appendChild(b);
-  });
+function motionKind(p, i) {
+  if (MOTION_BY_ID[p.id]) return MOTION_BY_ID[p.id];
+  const t = p.tags || [];
+  if (t.indexOf('Design systems') > -1) return 'scan';
+  if (t.indexOf('Mobile') > -1) return 'tap';
+  if (t.indexOf('User flows') > -1) return 'type';
+  if (t.indexOf('E-commerce') > -1) return 'cursor';
+  if (t.indexOf('Branding') > -1 || t.indexOf('Illustration') > -1) return 'float';
+  return i % 2 ? 'float' : 'cursor';
 }
 
-function renderRail(activeId) {
-  const rail = $('#rail');
-  $('#railCount').textContent = PROJECTS.length;
-  rail.innerHTML = '';
-  PROJECTS.forEach((p) => {
-    const b = el('button', 'rail__item' + (activeId === p.id ? ' is-on' : ''));
-    b.type = 'button';
-    b.innerHTML = '<span class="rail__dot"></span><span class="rail__label">' + esc(p.name) + '</span>';
-    b.addEventListener('click', () => { go('work'); openCase(p.id); });
-    rail.appendChild(b);
-  });
-}
+const PTR = 'M0 0 56 31 33 38 21 60Z';
 
-function go(id) {
-  view = id;
-  document.querySelectorAll('.view').forEach((s) => { s.hidden = s.dataset.view !== id; });
-  const n = NAV.find((x) => x.id === id) || NAV[0];
-  $('#viewLabel').textContent = n.label;
-  $('#viewCount').textContent = String(NAV.indexOf(n) + 1).padStart(2, '0') + ' / 0' + NAV.length;
-  $('#canvas').scrollTop = 0;
-  renderNav();
-  closePalette();
-}
+/* Shapes are drawn big: a card renders this 2400-unit box at roughly 360px,
+   so anything under ~60 units disappears. The pointer glyph is drawn at its
+   natural size and scaled up as a group, which keeps the drift distances in
+   the outer coordinate system where they belong. */
 
-/* ---------- work ---------- */
+function motionBody(kind) {
+  switch (kind) {
+    case 'cursor':
+      return '<g transform="translate(380 150)"><g class="mv"><g transform="scale(3.4)">' +
+        '<circle class="rp line" cx="0" cy="0" r="46" stroke-width="7" opacity="0"/>' +
+        '<path class="halo" d="' + PTR + '" fill="none" stroke-width="16" stroke-linejoin="round"/>' +
+        '<path class="ink" d="' + PTR + '"/>' +
+        '<rect class="ink" x="40" y="56" width="150" height="54" rx="15"/>' +
+        '<text class="on" x="60" y="92" font-size="30">Hazel</text>' +
+        '</g></g></g>';
 
-function renderFilters() {
-  const wrap = $('#filters');
-  wrap.innerHTML = '';
-  FILTERS.forEach((f) => {
-    const b = el('button', 'filter' + (tag === f ? ' is-on' : ''), f);
-    b.type = 'button';
-    b.addEventListener('click', () => { tag = f; renderFilters(); renderWork(); });
-    wrap.appendChild(b);
-  });
-}
+    case 'tap':
+      return ['', 'p1', 'p2'].map((ph, n) => {
+        const at = [[500, 350], [1320, 760], [1900, 300]][n];
+        const c = ph ? ' ' + ph : '';
+        return '<g transform="translate(' + at[0] + ' ' + at[1] + ')">' +
+          '<circle class="tp' + c + ' halo" cx="0" cy="0" r="196" fill="none" stroke-width="34" opacity="0"/>' +
+          '<circle class="tp' + c + ' line" cx="0" cy="0" r="196" stroke-width="22" opacity="0"/>' +
+          '<circle class="nub' + c + ' ink" cx="0" cy="0" r="46" opacity="0"/>' +
+          '</g>';
+      }).join('');
 
-function shotMarkup(p) {
-  return p.shot
-    ? '<img src="' + p.shot + '" alt="' + esc(p.name) + '" />'
-    : '<span class="case__ph">' + esc(p.shotHint) + '</span>';
-}
+    case 'scan':
+      return '<rect class="sweep ink" x="-200" y="0" width="200" height="1180"/>' +
+        ['', 'p1', 'p2', 'p3'].map((ph, n) => {
+          const at = [[150, 140], [790, 140], [150, 590], [790, 590]][n];
+          const c = ph ? ' ' + ph : '';
+          return '<rect class="fr' + c + ' line" x="' + at[0] + '" y="' + at[1] + '" ' +
+            'width="580" height="370" rx="36" stroke-width="22" opacity=".18"/>';
+        }).join('');
 
-/* A shot that fails to load leaves a broken-image box, which looks worse than
-   no image at all. Swap it for the same placeholder a shot-less project gets.
-   Replacement rather than hiding: .case__shot img sets display:block, which
-   wins over the [hidden] attribute. */
-function attachShotFallback(scope, p) {
-  const img = scope.querySelector('.case__shot img');
-  if (!img) return;
-  img.addEventListener('error', () => {
-    const ph = el('span', 'case__ph', esc(p.shotHint || p.name));
-    if (img.parentNode) img.replaceWith(ph);
-  }, { once: true });
-}
+    case 'float':
+      return ['', 'p1', 'p2'].map((ph, n) => {
+        const at = [[220, 270], [1440, 180], [850, 700]][n];
+        const c = ph ? ' ' + ph : '';
+        return '<g transform="translate(' + at[0] + ' ' + at[1] + ')"><g class="ch' + c + '">' +
+          '<rect class="plate" x="0" y="0" width="520" height="168" rx="42"/>' +
+          '<rect class="ink" x="46" y="56" width="214" height="26" rx="13" opacity=".5"/>' +
+          '<rect class="ink" x="46" y="100" width="128" height="20" rx="10" opacity=".28"/>' +
+          '<circle class="ink" cx="430" cy="84" r="30"/>' +
+          '</g></g>';
+      }).join('');
 
-function caseCard(p, onOpen) {
-  const c = el('button', 'case');
-  c.type = 'button';
-  c.innerHTML =
-    '<figure class="case__shot">' + shotMarkup(p) + '</figure>' +
-    '<div class="case__row"><h3>' + esc(p.name) + '</h3><span class="case__mode">' + p.mode + '</span></div>' +
-    '<p class="case__sum">' + esc(p.summary) + '</p>' +
-    '<div class="tags">' + p.tags.map((t) => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' +
-    '<div class="case__foot"><span>' + esc(p.years) + '</span><span class="case__open">Open ↗</span></div>';
-  attachShotFallback(c, p);
-  c.addEventListener('click', () => (onOpen || openCase)(p.id));
-  return c;
-}
+    case 'type':
+      return '<g transform="translate(240 350)">' +
+        '<rect class="plate" x="0" y="0" width="1080" height="210" rx="42"/>' +
+        '<rect class="ink" x="66" y="92" width="300" height="28" rx="14" opacity=".42"/>' +
+        '<rect class="cr ink" x="392" y="68" width="14" height="78"/>' +
+        '</g>' +
+        '<g transform="translate(240 680)">' +
+        '<rect class="line" x="0" y="0" width="1080" height="46" rx="23" stroke-width="12" opacity=".32"/>' +
+        '<rect class="fill ink" x="0" y="0" width="1080" height="46" rx="23"/>' +
+        '</g>';
 
-function renderWork() {
-  const list = PROJECTS.filter((p) => tag === 'All' || p.tags.indexOf(tag) > -1);
-  $('#workCount').textContent = list.length + ' of ' + PROJECTS.length + ' shown';
-  const grid = $('#work');
-  grid.innerHTML = '';
-  list.forEach((p) => grid.appendChild(caseCard(p)));
-}
-
-function renderPersonal() {
-  const grid = $('#personal');
-  $('#personalCount').textContent = PERSONAL.length ? PERSONAL.length + ' shown' : '';
-  grid.innerHTML = '';
-  if (!PERSONAL.length) {
-    grid.appendChild(el('div', 'card work__empty',
-      '<div class="mono side__label">In progress</div>' +
-      '<p class="lead">Side projects, experiments and personal builds will live here.</p>'));
-    return;
+    default:
+      return '';
   }
-  PERSONAL.forEach((p) => grid.appendChild(caseCard(p, openPreview)));
 }
 
-/* ---------- case-file pane ---------- */
+function motionSvg(kind, i) {
+  // A spread of phases so a grid of covers never pulses in unison.
+  const d = -((i * 1.7) % 9).toFixed(2);
+  return '<svg class="motion m-' + kind + '" viewBox="0 0 2400 1180" aria-hidden="true" ' +
+    'focusable="false" style="--d:' + d + 's">' + motionBody(kind) + '</svg>';
+}
+
+/* ----------------------------------------------------------------- cards */
+
+function initials(name) {
+  return name.split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase();
+}
+
+function cardHtml(p, i) {
+  const kind = motionKind(p, i);
+  const cover = p.shot
+    ? '<img src="' + esc(p.shot) + '" alt="" loading="lazy" decoding="async" />'
+    : '<span>' + esc(initials(p.name)) + '</span>';
+  const thumbCls = p.shot ? 'thumb' : 'thumb empty';
+  const meta = (p.tags || []).join(' · ');
+  return '<button class="gcard reveal" type="button" data-id="' + esc(p.id) + '" ' +
+      'aria-label="Open the ' + esc(p.name) + ' case study">' +
+      '<span class="' + thumbCls + '">' + cover + motionSvg(kind, i) + '</span>' +
+      '<span class="card-text">' +
+        '<span class="card-head">' +
+          '<span class="card-title">' + esc(p.name) + '</span>' +
+          '<span class="card-year">' + esc(p.years || '') + '</span>' +
+        '</span>' +
+        '<span class="card-meta">' + esc(meta) + '</span>' +
+      '</span>' +
+    '</button>';
+}
+
+function renderCards(mountId, list, countId) {
+  const mount = document.getElementById(mountId);
+  if (!mount) return;
+  mount.innerHTML = list.map(cardHtml).join('');
+  if (countId) {
+    const c = document.getElementById(countId);
+    if (c) c.textContent = String(list.length).padStart(2, '0') + ' projects';
+  }
+  wireShotFallback(mount);
+}
+
+/* A screenshot that genuinely fails to load leaves a broken-image box, which
+   reads worse than the lettered plate. But a lazy image the reader scrolls
+   straight past can be aborted by the browser and fire `error` while the file
+   is perfectly fine — so retry once, eagerly, before giving up on it. */
+function wireShotFallback(mount) {
+  $$('img', mount).forEach((img) => {
+    let retried = false;
+    img.addEventListener('error', function onErr() {
+      if (!retried) {
+        retried = true;
+        const base = img.getAttribute('src').split('?')[0];
+        img.setAttribute('loading', 'eager');
+        img.src = base + '?retry=1';
+        return;
+      }
+      img.removeEventListener('error', onErr);
+      const thumb = img.parentNode;
+      const card = thumb.closest('.gcard, .event');
+      const title = card ? $('.card-title', card) : null;
+      const name = title ? title.textContent : '';
+      thumb.classList.add('empty');
+      img.remove();
+      thumb.insertAdjacentHTML('afterbegin', '<span>' + esc(initials(name || '—')) + '</span>');
+    });
+  });
+}
+
+function renderEvents() {
+  const mount = document.getElementById('events-cards');
+  if (!mount) return;
+  mount.innerHTML = TALKS.map((t) => (
+    '<figure class="event reveal">' +
+      '<span class="thumb">' +
+        '<img src="' + esc(t.shot) + '" alt="" loading="lazy" decoding="async" />' +
+      '</span>' +
+      '<figcaption class="card-text">' +
+        '<span class="kind">' + esc(t.kind) + ' · ' + esc(t.date) + '</span>' +
+        '<span class="card-title">' + esc(t.name) + '</span>' +
+        '<span class="where">' + esc(t.org) + '<br />' + esc(t.venue) + '</span>' +
+      '</figcaption>' +
+    '</figure>'
+  )).join('');
+  wireShotFallback(mount);
+  const c = document.getElementById('eventsCount');
+  if (c) c.textContent = String(TALKS.length).padStart(2, '0') + ' attended';
+}
+
+/* ------------------------------------------------------------ case sheet */
+
+const sheet = $('#sheet');
+const sheetTitle = $('#sheet-title');
+const sheetBody = $('#sheet-body');
+let lastFocus = null;
 
 function openCase(id) {
-  const p = PROJECTS.concat(PERSONAL).find((x) => x.id === id);
+  const p = byId[id];
   if (!p) return;
-  $('#paneName').textContent = p.name;
-  $('#paneBody').innerHTML =
-    '<figure class="pane__shot">' + shotMarkup(p) + '</figure>' +
-    '<div><div class="pane__role">' + esc(p.role) + '</div>' +
-    '<h2 class="pane__title">' + esc(p.name) + '</h2>' +
-    '<p class="pane__sum">' + esc(p.summary) + '</p></div>' +
-    '<div class="tags">' + p.tags.map((t) => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>' +
-    (p.did && p.did.length
-      ? '<div class="did"><div class="mono side__label">What I did</div><div class="did__list">' +
-          p.did.map((d) => '<div class="did__item"><span>—</span><span>' + esc(d) + '</span></div>').join('') +
-        '</div></div>'
-      : '') +
-    (p.stats && p.stats.length
-      ? '<div class="kpis">' + p.stats.map((s) => '<div class="kpi"><div class="kpi__v">' + esc(s[0]) + '</div><div class="kpi__k">' + esc(s[1]) + '</div></div>').join('') + '</div>'
-      : '') +
-    (p.url ? '<a class="pane__link" href="' + p.url + '" target="_blank" rel="noopener"><span class="mono">' + esc(p.host) + '</span><b>' + esc(p.linkLabel || 'Visit live site ↗') + '</b></a>' : '') +
-    '<a class="pane__ask" href="mailto:soriahazel16@gmail.com">Ask me about this project</a>';
-  $('#pane').hidden = false;
-  $('#hint').textContent = 'Esc closes the case study';
-  renderRail(id);
-}
+  lastFocus = document.activeElement;
+  sheetTitle.textContent = p.name;
 
-function toggleRail() {
-  const rail = $('#rail');
-  const open = rail.hidden;
-  rail.hidden = !open;
-  $('#railGroup').classList.toggle('is-collapsed', !open);
-  $('#railToggle').setAttribute('aria-expanded', String(open));
+  const bits = [p.mode, p.role, p.years].filter(Boolean).map(esc).join(' · ');
+  let html = '<p class="sheet__lede">' + esc(p.summary || '') + '</p>';
+
+  if (p.shot) {
+    html = '<div class="sheet__shot"><img src="' + esc(p.shot) + '" alt="' +
+      esc(p.shotHint || p.name) + '" /></div>' + html;
+  }
+  html = '<p class="card-year" style="margin:-8px 0 18px">' + bits + '</p>' + html;
+
+  if (p.stats && p.stats.length) {
+    html += '<div class="sheet__stats">' + p.stats.map((s) => (
+      '<div><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div>'
+    )).join('') + '</div>';
+  }
+  if (p.did && p.did.length) {
+    html += '<h4>What I did</h4><ul>' +
+      p.did.map((d) => '<li>' + esc(d) + '</li>').join('') + '</ul>';
+  }
+  if (p.tags && p.tags.length) {
+    html += '<div class="sheet__tags">' +
+      p.tags.map((t) => '<span>' + esc(t) + '</span>').join('') + '</div>';
+  }
+  if (p.url) {
+    html += '<div class="cta-actions"><a class="cta-btn primary" href="' + esc(p.url) +
+      '" target="_blank" rel="noopener">' + esc(p.linkLabel || ('Visit ' + (p.host || 'site') + ' ↗')) +
+      '</a></div>';
+  }
+
+  sheetBody.innerHTML = html;
+  sheet.hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('.sheet__x', sheet).focus();
 }
 
 function closeCase() {
-  $('#pane').hidden = true;
-  $('#hint').textContent = 'Press ⌘K to jump anywhere';
-  renderRail(null);
+  sheet.hidden = true;
+  sheetBody.innerHTML = '';
+  document.body.style.overflow = '';
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
 
-function renderTalks() {
-  const grid = $('#talks');
-  grid.innerHTML = '';
-  TALKS.forEach((t) => {
-    const c = el('button', 'case');
-    c.type = 'button';
-    c.innerHTML =
-      '<figure class="case__shot case__shot--fit"><img src="' + t.shot + '" alt="' + esc(t.name) + ' certificate" loading="lazy" /></figure>' +
-      '<div class="case__row"><h3>' + esc(t.name) + '</h3><span class="case__mode">' + esc(t.kind) + '</span></div>' +
-      '<p class="case__sum">' + esc(t.org) + ' \u00b7 ' + esc(t.venue) + '</p>' +
-      '<div class="case__foot"><span>' + esc(t.date) + '</span><span class="case__open">View \u2197</span></div>';
-    c.addEventListener('click', () => openPreview(t.id));
-    grid.appendChild(c);
-  });
-}
-
-/* ---------- theme ---------- */
+/* ----------------------------------------------------------------- theme */
 
 function setTheme(mode, persist) {
   document.documentElement.classList.toggle('dark', mode === 'dark');
-  $('#themeIcon').textContent = mode === 'dark' ? '\u2600' : '\u263e';
-  $('#themeToggle').setAttribute('aria-label', mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-  if (persist) { try { localStorage.setItem('hz-theme', mode); } catch (e) {} }
+  const btn = $('#theme-toggle');
+  if (btn) {
+    btn.setAttribute('aria-label', mode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  if (persist) {
+    try { localStorage.setItem('hz-theme', mode); } catch (e) {}
+  }
 }
 
-function toggleTheme() {
-  setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark', true);
-}
+/* ----------------------------------------------------------- copy email */
 
-/* ---------- personal work preview ---------- */
+function wireCopyEmail() {
+  const status = $('#copy-status');
 
-let previewIndex = -1;
-let previewList = PERSONAL;
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
 
-function openPreview(id) {
-  const list = PERSONAL.some((x) => x.id === id) ? PERSONAL : TALKS;
-  const i = list.findIndex((x) => x.id === id);
-  if (i < 0) return;
-  previewList = list;
-  previewIndex = i;
-  const p = list[i];
-  const shots = p.shots && p.shots.length ? p.shots : (p.shot ? [p.shot] : []);
-  $('#previewName').textContent = p.name;
-  $('#previewMeta').textContent = p.years ? p.years + ' \u00b7 ' + p.mode : p.date;
-  $('#previewCount').textContent = (i + 1) + ' of ' + list.length;
-  $('#previewBody').innerHTML =
-    '<p class="preview__sum">' + esc(p.summary) + '</p>' +
-    '<div class="preview__shots' + (p.layout === 'grid' ? ' preview__shots--grid' : '') + '">' +
-      shots.map((src, n) =>
-        '<img class="preview__img" src="' + src + '" alt="' + esc(p.name) + ' \u2014 ' + (n + 1) + '"' +
-        (n ? ' loading="lazy"' : '') + ' />').join('') +
-    '</div>';
-  $('#previewLink').innerHTML = p.url
-    ? '<a href="' + p.url + '" target="_blank" rel="noopener">Also on ' + esc(p.host) + ' \u2197</a>'
-    : '';
-  $('#previewBody').scrollTop = 0;
-  $('#preview').hidden = false;
-  $('#hint').textContent = 'Esc closes the preview';
-}
-
-function closePreview() {
-  $('#preview').hidden = true;
-  previewIndex = -1;
-  $('#hint').textContent = 'Press \u2318K to jump anywhere';
-}
-
-function stepPreview(d) {
-  if (previewIndex < 0) return;
-  openPreview(previewList[(previewIndex + d + previewList.length) % previewList.length].id);
-}
-
-/* ---------- command palette ---------- */
-
-function buildCommands(q) {
-  const all = NAV.map((n) => ({ kind: 'Section', label: n.label, run: () => go(n.id) }))
-    .concat(PROJECTS.map((p) => ({ kind: 'Case study', label: p.name, run: () => { go('work'); openCase(p.id); } })))
-    .concat([
-      { kind: 'Action', label: 'Email Hazel', run: () => { window.location.href = 'mailto:soriahazel16@gmail.com'; } },
-      { kind: 'Action', label: 'Open LinkedIn', run: () => window.open('https://www.linkedin.com/in/hazel-sellote-7252653bb/', '_blank') },
-      { kind: 'Action', label: 'Switch theme', run: () => { toggleTheme(); closePalette(); } }
-    ]);
-  const s = q.trim().toLowerCase();
-  return s ? all.filter((c) => (c.label + ' ' + c.kind).toLowerCase().indexOf(s) > -1) : all;
-}
-
-function renderPalette() {
-  const list = $('#paletteList');
-  list.innerHTML = '';
-  cmds.forEach((c, i) => {
-    const b = el('button', 'cmd' + (i === cmdIndex ? ' is-on' : ''));
-    b.type = 'button';
-    b.innerHTML = '<span class="cmd__kind">' + c.kind + '</span><span class="cmd__label">' + esc(c.label) + '</span><span class="cmd__key">↵</span>';
-    b.addEventListener('click', c.run);
-    list.appendChild(b);
+  $$('.copy-email').forEach((btn) => {
+    let timer;
+    btn.addEventListener('click', () => {
+      const email = btn.dataset.email;
+      const done = (ok) => {
+        if (status) {
+          status.textContent = ok ? 'Email address copied' : 'Could not copy. Email: ' + email;
+        }
+        if (!ok) return;
+        btn.classList.add('copied');
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          btn.classList.remove('copied');
+          if (status) status.textContent = '';
+        }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(email).then(() => done(true), () => done(fallbackCopy(email)));
+      } else {
+        done(fallbackCopy(email));
+      }
+    });
   });
 }
 
-function openPalette() {
-  cmdIndex = 0;
-  cmds = buildCommands('');
-  renderPalette();
-  $('#palette').hidden = false;
-  const input = $('#paletteInput');
-  input.value = '';
-  input.focus();
+/* -------------------------------------------------------- scroll reveal */
+
+function wireReveal() {
+  const items = $$('.reveal');
+  if (!items.length || !('IntersectionObserver' in window)) {
+    items.forEach((n) => n.classList.add('in'));
+    return;
+  }
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    items.forEach((n) => n.classList.add('in'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      // A short stagger across the row the card sits in.
+      const peers = $$('.reveal', e.target.parentNode);
+      const n = peers.indexOf(e.target);
+      e.target.style.transitionDelay = ((n % 3) * 70) + 'ms';
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  items.forEach((n) => io.observe(n));
 }
 
-function closePalette() { $('#palette').hidden = true; }
+/* ------------------------------------------------------------ scrollspy */
 
-/* ---------- boot ---------- */
+function wireScrollSpy() {
+  const links = $$('.nav a[href^="#"]');
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const map = {};
+  links.forEach((a) => { map[a.getAttribute('href').slice(1)] = a; });
 
-function tickClock() {
-  $('#clock').textContent = new Date().toLocaleTimeString('en-US', {
-    timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hour12: false
+  function setActive(id) {
+    links.forEach((a) => a.removeAttribute('aria-current'));
+    if (map[id]) map[id].setAttribute('aria-current', 'true');
+  }
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
+  }, { rootMargin: '-15% 0px -70% 0px' });
+
+  Object.keys(map).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) io.observe(el);
   });
+
+  // The last section is short and never reaches the middle of the screen, so
+  // it becomes active once the page bottom is in view.
+  const ids = Object.keys(map);
+  window.addEventListener('scroll', () => {
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+      setActive(ids[ids.length - 1]);
+    }
+  }, { passive: true });
 }
+
+/* -------------------------------------------------------------- rotator */
+
+function wireRotator() {
+  const node = $('#rotator');
+  if (!node) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let i = 0;
+  node.style.transition = 'opacity .3s ease';
+  setInterval(() => {
+    node.style.opacity = '0';
+    setTimeout(() => {
+      i = (i + 1) % WORDS.length;
+      node.textContent = WORDS[i];
+      node.style.opacity = '1';
+    }, 300);
+  }, 2600);
+}
+
+/* ----------------------------------------------------------------- boot */
 
 document.addEventListener('DOMContentLoaded', () => {
-  renderNav();
-  renderRail(null);
-  renderFilters();
-  renderWork();
-  renderPersonal();
-  renderTalks();
-  go('overview');
-  tickClock();
-  setInterval(tickClock, 10000);
+  renderCards('work-cards', PROJECTS, 'workCount');
+  renderCards('personal-cards', PERSONAL, 'personalCount');
+  renderEvents();
 
-  let w = 0;
-  setInterval(() => { w = (w + 1) % WORDS.length; $('#rotator').textContent = WORDS[w]; }, 2600);
-
+  // Theme: the inline head script already set the class; sync the label.
   setTheme(document.documentElement.classList.contains('dark') ? 'dark' : 'light', false);
-  $('#themeToggle').addEventListener('click', toggleTheme);
+  const themeBtn = $('#theme-toggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      setTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark', true);
+    });
+  }
 
-  $('#paletteOpen').addEventListener('click', openPalette);
-  $('#railToggle').addEventListener('click', toggleRail);
-  document.querySelectorAll('[data-close]').forEach((n) => n.addEventListener('click', closeCase));
-  document.querySelectorAll('[data-close-palette]').forEach((n) => n.addEventListener('click', closePalette));
-  document.querySelectorAll('[data-close-preview]').forEach((n) => n.addEventListener('click', closePreview));
-  $('#previewPrev').addEventListener('click', () => stepPreview(-1));
-  $('#previewNext').addEventListener('click', () => stepPreview(1));
-
-  $('#paletteInput').addEventListener('input', (e) => {
-    cmds = buildCommands(e.target.value);
-    cmdIndex = 0;
-    renderPalette();
+  // Cards open their case sheet.
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest ? e.target.closest('.gcard') : null;
+    if (card) { openCase(card.dataset.id); return; }
+    if (e.target.closest && e.target.closest('[data-close]')) closeCase();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !sheet.hidden) closeCase();
   });
 
-  window.addEventListener('keydown', (e) => {
-    const k = e.key.toLowerCase();
-    if ((e.metaKey || e.ctrlKey) && k === 'k') {
-      e.preventDefault();
-      $('#palette').hidden ? openPalette() : closePalette();
-      return;
-    }
-    if (e.key === 'Escape') { closePalette(); closeCase(); closePreview(); return; }
-    if (!$('#preview').hidden && $('#palette').hidden) {
-      if (e.key === 'ArrowLeft') { e.preventDefault(); stepPreview(-1); }
-      if (e.key === 'ArrowRight') { e.preventDefault(); stepPreview(1); }
-    }
-    if (!$('#palette').hidden) {
-      if (e.key === 'ArrowDown') { e.preventDefault(); cmdIndex = Math.min(cmdIndex + 1, cmds.length - 1); renderPalette(); }
-      if (e.key === 'ArrowUp') { e.preventDefault(); cmdIndex = Math.max(cmdIndex - 1, 0); renderPalette(); }
-      if (e.key === 'Enter' && cmds[cmdIndex]) { e.preventDefault(); cmds[cmdIndex].run(); }
-    }
-  });
-
-  /* ---------- mobile navigation drawer ---------- */
-  (() => {
-    const burger = $('#navToggle');
-    const scrim = $('#navScrim');
-    const side = $('#siteNav');
-    if (!burger || !scrim || !side) return;
-
-    const setOpen = (open) => {
-      document.body.classList.toggle('nav-open', open);
-      burger.setAttribute('aria-expanded', String(open));
-      burger.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-    };
-
-    burger.addEventListener('click', () => {
-      setOpen(!document.body.classList.contains('nav-open'));
-    });
-    scrim.addEventListener('click', () => setOpen(false));
-
-    /* picking a destination closes the drawer behind you */
-    side.addEventListener('click', (e) => {
-      if (e.target.closest('.nav__item, .rail__item, .btn-resume')) setOpen(false);
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') setOpen(false);
-    });
-
-    /* never leave the page scroll-locked if the viewport grows past the breakpoint */
-    window.matchMedia('(min-width: 721px)').addEventListener('change', (e) => {
-      if (e.matches) setOpen(false);
-    });
-  })();
+  wireCopyEmail();
+  wireReveal();
+  wireScrollSpy();
+  wireRotator();
 });

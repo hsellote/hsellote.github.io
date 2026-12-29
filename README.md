@@ -6,10 +6,13 @@ Static portfolio site, built on the Haze Design System.
 
 ## Layout
 
+A single scrolling page. A fixed left rail holds the nav; every section shares
+one left edge and widens to `--work-max` so the card grids have room.
+
 ```
-index.html        page shell and section containers
-script.js         all content (see below) + interactions
-style.css         hand-authored styling, tokens in :root
+index.html        page shell and section markup
+script.js         all content (see below) + interactions + cover-motion SVG
+style.css         hand-authored styling, tokens in :root, motion keyframes
 haze/             Haze Design System source (Tailwind v4)
   input.css       entry point — imports tailwindcss + generated tokens
   *.generated.css colour tokens and @theme mapping, synced from HazeDesignSystem
@@ -23,16 +26,35 @@ assets/           images, favicon, resume PDF
 The page ships mostly empty containers; `script.js` renders into them from
 data arrays at the top of the file:
 
-| Array      | Renders into | What it is                          |
-| ---------- | ------------ | ----------------------------------- |
-| `PROJECTS` | `#work`      | Case studies — each has a live `url` |
-| `PERSONAL` | `#personal`  | Personal work, mostly Behance links  |
-| `TALKS`    | `#talks`     | UX design events and talks           |
-| `NAV`      | `#nav`       | Sidebar rail                         |
-| `FILTERS`  | `#filters`   | Work-section filter chips            |
-| `WORDS`    | `#rotator`   | Rotating headline words              |
+| Array      | Renders into       | What it is                           |
+| ---------- | ------------------ | ------------------------------------ |
+| `PROJECTS` | `#work-cards`      | Case studies — each has a live `url` |
+| `PERSONAL` | `#personal-cards`  | Personal work, mostly Behance links   |
+| `TALKS`    | `#events-cards`    | UX design events attended             |
+| `WORDS`    | `#rotator`         | Rotating headline words               |
 
-To add or edit a project, edit the `PROJECTS` array — not the HTML.
+To add or edit a project, edit the `PROJECTS` array — not the HTML. Clicking a
+card opens its case sheet, built from `summary`, `stats`, `did`, `tags`, `url`.
+
+## Cover motion
+
+Each project cover runs an animated SVG layer over its real screenshot. There
+are five kinds — `cursor`, `tap`, `scan`, `float`, `type` — picked per project
+by `motionKind()` in `script.js`: an explicit entry in `MOTION_BY_ID` first,
+otherwise inferred from the project's `tags`.
+
+Two things are easy to get wrong here:
+
+- **The keyframes live in `style.css`, not in the SVG.** An SVG `<style>`
+  inlined into HTML applies to the whole document, so per-card rules would
+  collide between cards. `script.js` emits only shapes and class names.
+- **Shapes are drawn big.** A card renders the 2400-unit viewBox at roughly
+  360px, so anything under ~60 units vanishes. The pointer glyph is drawn at
+  natural size inside a `scale(3.4)` group, which keeps the drift distances in
+  the outer coordinate system.
+
+Each card gets its own `--d` phase offset so a grid never animates in lockstep,
+and every kind freezes under `prefers-reduced-motion`.
 
 ## Build
 
@@ -66,8 +88,9 @@ npm run sync:tokens
 This expects `../HazeDesignSystem` to exist next to this folder. Run
 `npm run build` afterwards.
 
-Site-level values — colours, fonts, spacing — live in the `:root` block at the
-top of `style.css`.
+Site-level values alias onto those roles in the `:root` block at the top of
+`style.css` — nothing there holds a literal brand colour, so the light/dark
+swap and the contrast floor both come from the design system.
 
 ## Deploying
 
