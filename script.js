@@ -19,7 +19,7 @@ const PROJECTS = [
   },
   {
     id: 'component-pantry', shot: 'assets/work-component-pantry.png', name: 'Component Pantry', mode: 'Team', years: '2023 — Now',
-    role: 'Senior UI/UX Designer', shotHint: 'Component Pantry docs',
+    role: 'Senior UI/UX Designer', shotHint: 'Component Pantry documentation site, open on the Installation page',
     url: 'https://nctv-strapi.onrender.com/overview/overview-installation', host: 'nctv-strapi.onrender.com',
     tags: ['Design systems', 'SaaS'],
     summary: 'The shared component library behind N-Compass TV\u2019s products \u2014 44 components built with the junior designer I mentor, teaching them UI/UX as we went.',
@@ -27,9 +27,9 @@ const PROJECTS = [
       'Built the components in Figma as a team with the junior designer I mentor \u2014 states, variants and sizes, coaching them through the UI/UX reasoning behind each decision.',
       'Handed the library to the front-end team, who published it as @ntv360/component-pantry, an installable Angular + Tailwind package.',
       'Set the colour roles and usage rules the documentation publishes alongside each component.',
-      'Kept the Figma source and the shipped components in step as the system grew to v0.7.9.'
+      'Kept the Figma source and the shipped components in step as the system grew to v0.7.18.'
     ],
-    stats: [['44', 'Components'], ['v0.7.9', 'Published'], ['Angular 21+', 'Peer requirement']]
+    stats: [['44', 'Components'], ['v0.7.18', 'Published'], ['Angular 21+', 'Peer requirement']]
   },
   {
     id: 'ntv360', shot: 'assets/work-ntv360.png', name: 'NTV360', mode: 'Team', years: '2023 — Now',
@@ -382,7 +382,7 @@ const esc = (s) => String(s)
 
 const MOTION_BY_ID = {
   'devportal': 'term',
-  'component-pantry': 'scan',
+  'component-pantry': 'docs',
   'haze-ds': 'scan',
   'ntv360': 'replay',
   'ntv360-directory': 'browse',
@@ -451,6 +451,26 @@ function replayTip(n, x, box, up, down) {
     replayCrop(box + 12, 895, 314, 138, 200, 340 + n * 170) + '</g>';
 }
 
+/* The named cursor shared by the covers that replay a recording. Its tip is the
+   point that landed. `left` hangs the name chip on the other side, for paths
+   that reach the right edge, where the chip would be cut off. */
+function recCursor(left) {
+  const x = left ? -140 : 40;
+  return '<g class="mv"><circle class="rp" cx="0" cy="0" r="80"/><g transform="scale(1.7)">' +
+    '<path class="ptr" d="' + PTR + '"/>' +
+    '<rect class="chip" x="' + x + '" y="' + (left ? 66 : 56) + '" width="132" height="52" rx="16"/>' +
+    '<text class="who" x="' + (x + 66) + '" y="' + (left ? 102 : 92) + '" text-anchor="middle">Hazel</text></g></g>';
+}
+
+/* Component Pantry replays a walk through its docs site, in recording pixels.
+   One sprite holds every page: the scrolling column, the "On this page" list
+   and the sidebar block with that page highlighted. */
+function docsCrop(cls, x, y, w, h, sx, sy) {
+  return '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" ' +
+    'viewBox="' + [sx, sy, w, h].join(' ') + '"><g class="' + cls + '">' +
+    '<image href="assets/component-pantry-pages.jpg" width="7560" height="2930"/></g></svg>';
+}
+
 function motionBody(kind) {
   switch (kind) {
     case 'cursor':
@@ -477,8 +497,7 @@ function motionBody(kind) {
         replayTip(0, 1589, 1223, 895, 1351) +
         replayTip(1, 1214, 1244, 934, 1277) +
         replayTip(2, 467, 496, 1010, 1277) +
-        '<g class="mv"><circle class="rp" cx="0" cy="0" r="80"/>' +
-        '<path class="ptr" d="' + PTR + '" transform="scale(1.55)"/></g></g>';
+        recCursor(false) + '</g>';
 
     /* NTV360 Directory, also from a recording and also in recording pixels.
        The page is the full dashboard stitched from the video's scroll, moving
@@ -488,8 +507,21 @@ function motionBody(kind) {
         '<g class="page"><image href="assets/ntv360-directory-page.jpg" x="480" y="6" width="2856" height="6092"/></g>' +
         '<rect class="dim" x="0" y="0" width="3360" height="1702"/>' +
         '<g class="panel"><image href="assets/ntv360-directory-panel.jpg" x="2480" y="6" width="880" height="1652"/></g>' +
-        '<g class="mv"><circle class="rp" cx="0" cy="0" r="80"/>' +
-        '<path class="ptr" d="' + PTR + '" transform="scale(1.55)"/></g></g>';
+        recCursor(true) + '</g>';
+
+    case 'docs':
+      return '<g transform="scale(.714286) translate(0 -6)">' +
+        '<g class="pg pg1">' + docsCrop('', 0, 140, 478, 660, 6240, 1534) +
+          docsCrop('scroll', 480, 136, 2310, 1522, 0, 0) +
+          docsCrop('', 2796, 136, 552, 1514, 6990, 0) +
+          '<g class="toc2">' + docsCrop('', 2810, 398, 430, 300, 5800, 1534) + '</g></g>' +
+        '<g class="pg pg2">' + docsCrop('', 0, 140, 478, 660, 6728, 1534) +
+          docsCrop('scroll', 480, 136, 2310, 1522, 2330, 0) +
+          docsCrop('', 2796, 136, 552, 1100, 4660, 1534) + '</g>' +
+        '<g class="pg pg3">' + docsCrop('', 0, 140, 478, 660, 6240, 2204) +
+          docsCrop('', 480, 136, 2310, 1514, 4660, 0) +
+          docsCrop('', 2796, 136, 552, 1100, 5230, 1534) + '</g>' +
+        recCursor(false) + '</g>';
 
     case 'tap':
       return ['', 'p1', 'p2'].map((ph, n) => {

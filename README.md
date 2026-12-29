@@ -48,8 +48,8 @@ card opens its case sheet, built from `summary`, `stats`, `did`, `tags`, `url`.
 ## Cover motion
 
 Each project cover runs an animated SVG layer over its real screenshot. There
-are eight kinds — `cursor`, `tap`, `scan`, `float`, `type`, `term`, `replay`,
-`browse` — picked per project by `motionKind()` in `script.js`: an explicit entry in `MOTION_BY_ID`
+are nine kinds — `cursor`, `tap`, `scan`, `float`, `type`, `term`, `replay`,
+`browse`, `docs` — picked per project by `motionKind()` in `script.js`: an explicit entry in `MOTION_BY_ID`
 first, otherwise inferred from the project's `tags`.
 
 `term` is the odd one out: instead of floating over the shot anywhere, its
@@ -72,6 +72,11 @@ purpose, because the dashboard under it is always light.
 the attention panel, then scrolls the whole dashboard, which was stitched from
 the video into `assets/ntv360-directory-page.jpg`. Replace that file, the
 `-panel.jpg` and `work-ntv360-directory.png` together.
+
+`docs` (Component Pantry) walks through the docs site from a third recording.
+Every page state is packed in `assets/component-pantry-pages.jpg`, which goes
+with `work-component-pantry.png`. These three covers share one cursor with
+Hazel's name on it, `recCursor()` in `script.js`.
 
 Two things are easy to get wrong here:
 
