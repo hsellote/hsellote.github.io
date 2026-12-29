@@ -820,12 +820,21 @@ img { max-width: 100%; }
   animation-delay: var(--d, 0s);
 }
 
+/* The named cursor on the covers that replay a recording (recCursor() in
+   script.js). Fixed Haze ramp steps rather than roles, so it stays the same
+   over a light or dark screenshot in either site theme. */
+.motion .ptr { fill: var(--brand-600); stroke: #fff; stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
+.motion .chip { fill: var(--brand-600); stroke: #fff; stroke-width: 3; }
+.motion .who { fill: #fff; }
+.motion .rp { transform-origin: 0 0; }
+.m-replay .rp, .m-browse .rp, .m-docs .rp { fill: var(--brand-600); opacity: 0; }
+
 /* NTV360: a replay of the light-mode half of a screen recording. The cursor
    stops where it stopped in the video, each click selects a KPI card and swaps
    the chart's title and axis, then it hovers three months on the chart. All
    distances are recording pixels. The colours do not follow the site theme,
-   because the dashboard underneath is always light: the cursor uses fixed Haze
-   ramp steps, and the literals are the dashboard's own UI colours. */
+   because the dashboard underneath is always light; the literals are the
+   dashboard's own UI colours. */
 .m-replay { --t: 15s; }
 .m-replay .sel { fill: none; stroke: #be123c; stroke-width: 9; }
 .m-replay .band { fill: #0f172a; opacity: .06; }
@@ -834,8 +843,6 @@ img { max-width: 100%; }
 .m-replay .up { fill: #6fd64f; }
 .m-replay .down { fill: #ea652b; }
 .m-replay .box { fill: #fff; stroke: #e2e8f0; stroke-width: 2; }
-.m-replay .ptr { fill: var(--neutral-950); stroke: #fff; stroke-width: 7; stroke-linejoin: round; paint-order: stroke; }
-.m-replay .rp { fill: var(--brand-600); opacity: 0; }
 .m-replay .st, .m-replay .tip { opacity: 0; }
 .m-replay .st0 { opacity: 1; }
 .m-replay .mv { transform: translate(600px, 580px); }
@@ -890,8 +897,6 @@ img { max-width: 100%; }
    distances are recording pixels. Like the replay above, the colours belong to
    the screenshot, which is always dark, so they ignore the site theme. */
 .m-browse { --t: 20s; }
-.m-browse .ptr { fill: var(--neutral-950); stroke: #fff; stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
-.m-browse .rp { fill: #ff6b35; opacity: 0; }
 .m-browse .dim { fill: #050a18; opacity: 0; }
 .m-browse .panel { transform: translateX(900px); }
 .m-browse .mv { transform: translate(1830px, 790px); }
@@ -937,6 +942,58 @@ img { max-width: 100%; }
   79%, 88%  { transform: translateY(-4430px); }  /* Every app at a glance */
   96%, 100% { transform: translateY(0); }
 }
+
+/* Component Pantry: a walk through its docs, page by page. Each sidebar click
+   swaps the page; the "On this page" click scrolls it. */
+.m-docs { --t: 22s; }
+.m-docs .pg, .m-docs .toc2 { opacity: 0; }
+.m-docs .mv { transform: translate(132px, 474px); }
+.m-docs .mv, .m-docs .rp, .m-docs .pg, .m-docs .toc2, .m-docs .scroll {
+  animation: var(--t) linear var(--d, 0s) infinite;
+}
+.m-docs .mv { animation-name: m-docs-path; animation-timing-function: cubic-bezier(.5, .05, .2, 1); }
+@keyframes m-docs-path {
+  0%, 3%    { transform: translate(132px, 474px); }   /* Installation */
+  7%, 12%   { transform: translate(158px, 369px); }   /* Documentation */
+  18%, 31%  { transform: translate(2932px, 679px); }  /* On this page: Component Usage */
+  37%, 42%  { transform: translate(150px, 630px); }   /* Colors */
+  48%, 51%  { transform: translate(740px, 920px); }   /* Primary */
+  55%, 72%  { transform: translate(1283px, 834px); }  /* Accent, then Info Alert after the scroll */
+  78%, 83%  { transform: translate(181px, 700px); }   /* AI Reference */
+  88%, 91%  { transform: translate(1606px, 890px); }  /* What's included */
+  96%, 100% { transform: translate(132px, 474px); }
+}
+.m-docs .rp { animation-name: m-docs-click; }
+@keyframes m-docs-click {
+  0%, 8.9%  { transform: scale(.2); opacity: 0; }
+  9%        { transform: scale(.2); opacity: .6; }
+  12%       { transform: scale(1);  opacity: 0; }
+  19.9%     { transform: scale(.2); opacity: 0; }
+  20%       { transform: scale(.2); opacity: .6; }
+  23%       { transform: scale(1);  opacity: 0; }
+  38.9%     { transform: scale(.2); opacity: 0; }
+  39%       { transform: scale(.2); opacity: .6; }
+  42%       { transform: scale(1);  opacity: 0; }
+  79.9%     { transform: scale(.2); opacity: 0; }
+  80%       { transform: scale(.2); opacity: .6; }
+  83%       { transform: scale(1);  opacity: 0; }
+  96.9%     { transform: scale(.2); opacity: 0; }
+  97%       { transform: scale(.2); opacity: .6; }
+  100%      { transform: scale(1);  opacity: 0; }
+}
+.m-docs .pg1 { animation-name: m-docs-pg1; }
+.m-docs .pg2 { animation-name: m-docs-pg2; }
+.m-docs .pg3 { animation-name: m-docs-pg3; }
+.m-docs .toc2 { animation-name: m-docs-toc2; }
+@keyframes m-docs-pg1 { 0%, 9% { opacity: 0; } 9.01%, 39% { opacity: 1; } 39.01%, 100% { opacity: 0; } }
+@keyframes m-docs-pg2 { 0%, 39% { opacity: 0; } 39.01%, 80% { opacity: 1; } 80.01%, 100% { opacity: 0; } }
+@keyframes m-docs-pg3 { 0%, 80% { opacity: 0; } 80.01%, 97% { opacity: 1; } 97.01%, 100% { opacity: 0; } }
+@keyframes m-docs-toc2 { 0%, 22% { opacity: 0; } 22.01%, 40% { opacity: 1; } 40.01%, 100% { opacity: 0; } }
+.m-docs .scroll { animation-timing-function: cubic-bezier(.45, .05, .25, 1); }
+.m-docs .pg1 .scroll { animation-name: m-docs-scroll1; }
+.m-docs .pg2 .scroll { animation-name: m-docs-scroll2; }
+@keyframes m-docs-scroll1 { 0%, 20% { transform: translateY(0); } 25%, 100% { transform: translateY(-1400px); } }
+@keyframes m-docs-scroll2 { 0%, 58% { transform: translateY(0); } 63%, 100% { transform: translateY(-510px); } }
 
 /* Phase offsets. A shape tagged .p1/.p2/.p3 starts that much later than its
    siblings, so the ripples, frames and chips in one cover run in sequence
