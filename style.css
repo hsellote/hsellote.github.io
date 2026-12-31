@@ -502,8 +502,8 @@ img { max-width: 100%; }
 
 /* ------------------------------------------------------------ Experience
 
-   One line per job: start date, company, title at the right edge, and a pill
-   underneath. On a phone the four stack in that order. */
+   One line per job: start date, company, title at the right edge, and an
+   Office or Remote pill underneath. On a phone the four stack in that order. */
 
 .jobs { list-style: none; margin: 0; padding: 0; }
 .job {
@@ -520,18 +520,19 @@ img { max-width: 100%; }
 .job .when.now { color: var(--olive); font-weight: 600; }
 .job h3 { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
 .job .title { font-size: 15px; color: var(--muted); }
-.job .focus {
+.job .place {
   margin-top: 6px;
   padding: 2px 12px;
   border: 1px solid currentColor;
   border-radius: 999px;
   font-family: var(--display);
   font-size: 13px;
-  color: var(--olive);
+  color: var(--faint);
 }
+.job .place.remote { color: var(--olive); }
 @media (min-width: 640px) {
   .job { grid-template-columns: 132px minmax(0, 1fr) auto; align-items: baseline; column-gap: 28px; }
-  .job .focus { grid-column: 2; }
+  .job .place { grid-column: 2; }
 }
 
 /* ---------------------------------------------------------------- Events
