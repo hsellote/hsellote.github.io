@@ -138,6 +138,7 @@ function casePage(p) {
   // Only the sections that this project actually has content for get a slot,
   // so no page carries an empty heading.
   const sections = [];
+  if (p.goal && p.goal.length) sections.push(['goal', 'Problem and goal']);
   if (p.did && p.did.length) sections.push(['approach', 'What I did']);
   if (p.stats && p.stats.length) sections.push(['numbers', 'In numbers']);
   if (p.url) sections.push(['live', 'See it live']);
@@ -155,6 +156,18 @@ ${sections.map(([id, label]) => `      <li><a href="#${id}">${esc(label)}</a></l
     : '';
 
   let body = '';
+
+  if (p.goal && p.goal.length) {
+    body += `
+      <section class="cs" id="goal">
+        <p class="cs-label">Problem and goal</p>
+        <h2 class="cs-title">${esc(p.goalTitle || 'What it had to solve.')}</h2>
+        <div class="prose">
+${p.goal.map((g) => `          <p>${esc(g)}</p>`).join('\n')}
+        </div>
+      </section>
+`;
+  }
 
   if (p.did && p.did.length) {
     body += `

@@ -48,12 +48,20 @@ const PROJECTS = [
     id: 'ntv360-directory', shot: 'assets/work-ntv360-directory.png', name: 'NTV360 Directory', mode: 'Team', years: '2026',
     role: 'Senior UI/UX Designer', shotHint: 'NTV360 Directory dashboard: headline numbers from each app above a monthly summary of growth, sales, advertising and operations',
     tags: ['Internal tools', 'Dashboard', 'SaaS', 'Design systems'],
-    summary: 'One access point to every N-Compass TV application. Our CEO asked for a single place to open any project or app, and to check growth and downturn, sales, and problems on screens without going through each one.',
+    summary: 'One access point to every N-Compass TV application, with a clear view of how each project is doing and control over who can open what.',
+    goalTitle: 'Too many apps, too many logins.',
+    goal: [
+      'The CEO wanted one place to open every web application and project. With so many separate logins, access details were easy to lose track of.',
+      'He also wanted to see the latest updates on each project, including growth and downturn, without opening them one by one.',
+      'Just as important, he wanted to decide who can open what. As a designer, for example, I only have access to certain apps, such as Dashboard V2, Prospect Analyzer, GBP and Order Monitoring.'
+    ],
     did: [
-      'Brought all 24 apps into one directory, grouped by category, with a headline number for each app and one click to open it.',
-      'Opened the dashboard with a plain summary of the month: growth, sales, advertising and operations, each marked as on track or needing a look.',
-      'Designed a \u201cNeeds your attention\u201d panel that lists problems by severity, from offline screens to failed syncs, and links each one to the app where it gets fixed.',
-      'Built it with the NTV360 design components, so it looks and behaves like the product people already know.'
+      'I built the app from the CEO\u2019s point of view: what he needs to see first, and what he needs to control.',
+      'I made the CEO the admin. He can add users and choose which applications or projects each person can open. Each user then receives their login details by email.',
+      'I used Component Pantry, our shared component library, as an AI skill to create the designs, so every screen follows the same components and rules.',
+      'I brought all 24 apps into one directory, grouped by category, with a headline number for each app and one click to open it.',
+      'The dashboard opens with a plain summary of the month: growth, sales, advertising and operations, each marked as on track or needing a look.',
+      'I also designed a \u201cNeeds your attention\u201d panel that lists problems by severity, from offline screens to failed syncs, and links each one to the app where it gets fixed.'
     ],
     stats: [['24', 'Apps in one place'], ['4', 'Business areas tracked'], ['1', 'Access point']]
   },
