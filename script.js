@@ -36,11 +36,19 @@ const PROJECTS = [
     role: 'Senior UI/UX Designer', shotHint: 'NTV360 admin dashboard in light mode: host, dealer, advertiser and license totals above a monthly growth chart',
     tags: ['SaaS', 'User research', 'Design systems', 'AI integration'],
     summary: 'End-to-end design for a web-based SaaS ecosystem: research, user flows, wireframes, and a component library the team ships from.',
+    goalTitle: 'From Dashboard V1 Legacy to Dashboard V2.',
+    goal: [
+      'The redesign of the NTV360 web application started in 2024. I was the only designer that year, so I built the Design Components first, before creating the design.',
+      'The project already existed, and we call it Dashboard V1 Legacy. Once the Design Components were built and published in Figma, I used Figma to create the low-fidelity wireframes.',
+      'The biggest problems I found on Dashboard V1 were the inconsistent use of design elements and a poor user experience. The most common issues were features that didn\u2019t work, functions that didn\u2019t respond, and no confirmation when users created, updated, removed or deleted information.',
+      'The Project Manager wanted to update the UX of every page and make it user-centric, based on how users react. We also needed a new way for users to approach, use and set up licenses, dealers, advertisers, hosts and users.',
+      'As a designer who also has experience creating web applications, I needed to think outside the box without relying on AI, and use my own experience to come up with solutions for Dashboard V1 Legacy.'
+    ],
     did: [
-      'Ran discovery and stakeholder interviews, then translated business requirements into flows and journeys.',
-      'Designed the full web app surface — dashboards, scheduling, reporting — from wireframe to hi-fi.',
-      'Built and maintain the shared component library engineering ships from.',
-      'Used Claude-assisted exploration to cut concept-to-prototype time in half.'
+      'I redesigned Dashboard V1 Legacy and named it Dashboard V2.',
+      'I gathered all the information needed from the team, including their ideas and suggestions, and collaborated with them on the redesign.',
+      'I used the approved low-fidelity wireframes as my guide to create the high-fidelity wireframes with the Design Components. I had published the components in Figma and added them to my Library, so they were easy to drag and use.',
+      'I built the design page by page, including the internal pages.'
     ],
     stats: [['50%', 'Faster to prototype'], ['1', 'Shared library'], ['3 yrs', 'Ownership']]
   },
