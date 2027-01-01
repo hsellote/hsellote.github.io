@@ -119,7 +119,8 @@ dropped project leaves no live URL behind.
 
 Each page carries whatever that project has data for, and nothing it doesn't:
 `summary` becomes the lede, `shot` the cover, `years`/`tags`/`role`/`mode` the
-facts strip, `did[]` the "What I did" section, `stats` the "In numbers" strip,
+facts strip, `goal[]` the "Problem and goal" section (headed by `goalTitle`),
+`did[]` the "What I did" section, `stats` the "In numbers" strip,
 and `url` the "See it live" button. Projects with no `did[]` simply have no
 "What I did" section rather than an empty heading.
 
