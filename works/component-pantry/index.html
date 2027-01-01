@@ -59,6 +59,7 @@
   <nav class="toc" aria-label="On this page">
     <p class="toc-title">On this page</p>
     <ol>
+      <li><a href="#goal">Problem and goal</a></li>
       <li><a href="#approach">What I did</a></li>
       <li><a href="#numbers">In numbers</a></li>
       <li><a href="#live">See it live</a></li>
@@ -79,14 +80,24 @@
         <div><dt>Engagement</dt><dd>Team</dd></div>
       </dl>
 
+      <section class="cs" id="goal">
+        <p class="cs-label">Problem and goal</p>
+        <h2 class="cs-title">One Library for every component.</h2>
+        <div class="prose">
+          <p>N-Compass TV and NTV360 didn’t have a Design System. The goal for Component Pantry was to create a Library where all the design components are stored in one file.</p>
+          <p>The components also needed to be accessible to the team and to anyone else who needs to see the Design System. Access had to be limited for interns, who might use it as part of their portfolio.</p>
+          <p>The Design System also needed security, so that other users couldn’t duplicate or copy the file for their personal work.</p>
+        </div>
+      </section>
+
       <section class="cs" id="approach">
         <p class="cs-label">What I did</p>
         <h2 class="cs-title">How it came together.</h2>
         <div class="prose">
-          <p>Built the components in Figma as a team with the junior designer I mentor — states, variants and sizes, coaching them through the UI/UX reasoning behind each decision.</p>
-          <p>Handed the library to the front-end team, who published it as @ntv360/component-pantry, an installable Angular + Tailwind package.</p>
-          <p>Set the colour roles and usage rules the documentation publishes alongside each component.</p>
-          <p>Kept the Figma source and the shipped components in step as the system grew to v0.7.18.</p>
+          <p>I created each component in Figma, including all of its variants.</p>
+          <p>I prototyped each component, so it looks and feels functional when someone uses or tests it.</p>
+          <p>I designed it to be developer-friendly. I added annotations to each component, so developers can easily see its properties.</p>
+          <p>For security purposes, I disabled the duplicate and copy features of the file, to prevent it from being used for personal purposes.</p>
         </div>
       </section>
 
