@@ -23,11 +23,17 @@ const PROJECTS = [
     url: 'https://nctv-strapi.onrender.com/overview/overview-installation', host: 'nctv-strapi.onrender.com',
     tags: ['Design systems', 'SaaS'],
     summary: 'The shared component library behind N-Compass TV\u2019s products \u2014 44 components built with the junior designer I mentor, teaching them UI/UX as we went.',
+    goalTitle: 'One Library for every component.',
+    goal: [
+      'N-Compass TV and NTV360 didn\u2019t have a Design System. The goal for Component Pantry was to create a Library where all the design components are stored in one file.',
+      'The components also needed to be accessible to the team and to anyone else who needs to see the Design System. Access had to be limited for interns, who might use it as part of their portfolio.',
+      'The Design System also needed security, so that other users couldn\u2019t duplicate or copy the file for their personal work.'
+    ],
     did: [
-      'Built the components in Figma as a team with the junior designer I mentor \u2014 states, variants and sizes, coaching them through the UI/UX reasoning behind each decision.',
-      'Handed the library to the front-end team, who published it as @ntv360/component-pantry, an installable Angular + Tailwind package.',
-      'Set the colour roles and usage rules the documentation publishes alongside each component.',
-      'Kept the Figma source and the shipped components in step as the system grew to v0.7.18.'
+      'I created each component in Figma, including all of its variants.',
+      'I prototyped each component, so it looks and feels functional when someone uses or tests it.',
+      'I designed it to be developer-friendly. I added annotations to each component, so developers can easily see its properties.',
+      'For security purposes, I disabled the duplicate and copy features of the file, to prevent it from being used for personal purposes.'
     ],
     stats: [['44', 'Components'], ['v0.7.18', 'Published'], ['Angular 21+', 'Peer requirement']]
   },
