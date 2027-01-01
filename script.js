@@ -40,7 +40,7 @@ const PROJECTS = [
   {
     id: 'ntv360', shot: 'assets/work-ntv360.png', name: 'NTV360', mode: 'Team', years: '2023 — Now',
     role: 'Senior UI/UX Designer', shotHint: 'NTV360 admin dashboard in light mode: host, dealer, advertiser and license totals above a monthly growth chart',
-    tags: ['SaaS', 'User research', 'Design systems', 'AI integration'],
+    tags: ['SaaS', 'User research', 'Design systems'],
     summary: 'End-to-end design for a web-based SaaS ecosystem: research, user flows, wireframes, and a component library the team ships from.',
     goalTitle: 'From Dashboard V1 Legacy to Dashboard V2.',
     goal: [
